@@ -1,0 +1,1 @@
+MONTURE {"triangles_source": 95538, "triangles_peau": 24838, "objets_harnachement": 30, "objets_chevalier": 49}

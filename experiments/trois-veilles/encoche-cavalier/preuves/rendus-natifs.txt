@@ -1,0 +1,3 @@
+GARDE_NATIVE durée=14.14 vues=4
+GARDE_NATIVE durée=14.11 vues=4
+GARDE_NATIVE durée=14.12 vues=4
