@@ -1,0 +1,59 @@
+[
+  {
+    "portrait": "360x740",
+    "screen": [
+      360,
+      740,
+      360,
+      740
+    ],
+    "state": {
+      "distance": 6.05632208287716,
+      "nuit": true,
+      "pont": true,
+      "pret": true,
+      "touches": 2,
+      "vaincus": 1
+    },
+    "consoleErrors": 0,
+    "warnings": []
+  },
+  {
+    "portrait": "390x844",
+    "screen": [
+      390,
+      844,
+      390,
+      844
+    ],
+    "state": {
+      "distance": 6.28065875172615,
+      "nuit": true,
+      "pont": true,
+      "pret": true,
+      "touches": 2,
+      "vaincus": 1
+    },
+    "consoleErrors": 0,
+    "warnings": []
+  },
+  {
+    "portrait": "412x915",
+    "screen": [
+      412,
+      915,
+      412,
+      915
+    ],
+    "state": {
+      "distance": 6.11043778061867,
+      "nuit": true,
+      "pont": true,
+      "pret": true,
+      "touches": 2,
+      "vaincus": 1
+    },
+    "consoleErrors": 0,
+    "warnings": []
+  }
+]

@@ -1,0 +1,22 @@
+*{box-sizing:border-box}html,body{margin:0;overscroll-behavior:none;overflow:hidden;background:#132d35;color:#fff4db;font:600 15px system-ui;touch-action:none}main,canvas{position:absolute;inset:0;width:100%;height:100%;height:100dvh}header,aside,button,#stick{position:absolute}header{inset:max(13px,env(safe-area-inset-top)) 15px auto;display:flex;justify-content:space-between;pointer-events:none}header span,header b,aside{background:#152e36e9;border:1px solid #e8ac6770;border-radius:20px;padding:8px 13px}header b{color:#ffdc94}aside{top:58px;left:15px;right:15px;text-align:center;pointer-events:none;font-size:14px}button{border:1px solid #e9b875;color:#ffefcf;background:#1a3b43ec;border-radius:19px;min-height:56px;min-width:61px;padding:9px 13px;font:700 14px system-ui;touch-action:none}#action{right:15px;bottom:calc(79px + env(safe-area-inset-bottom))}#night{right:15px;bottom:calc(13px + env(safe-area-inset-bottom))}#stick{left:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:94px;height:94px;border:1px solid #ecc890a8;border-radius:50%;background:#16353d99;display:grid;place-items:center}#stick i{display:block;width:40px;height:40px;border-radius:50%;background:#f6d69d;border:2px solid #fff2ca;pointer-events:none}dialog{border:1px solid #ffc889;color:#fff5da;background:#193941;border-radius:19px;width:min(340px,88vw);padding:24px}dialog::backdrop{background:#10282c8f}dialog button{position:static}dialog small{color:#ffcc90;letter-spacing:.14em}dialog h1{font:800 30px Georgia;margin:12px 0}[hidden]{display:none!important}
+/* DA : cuivre au soleil, encre au crépuscule. Contrôles inchangés. */
+body{background:#263743}
+#phase,#gold,#hint{background:#182f3def;color:#fff4d8;border:1px solid #e4c38470}
+#phase{border-left:3px solid #e5b878}
+#gold{color:#ffd995}
+#stick{background:#183442bd;border-color:#e2c99eaa}
+#stick i{background:#f8dfaf;box-shadow:0 2px 6px #24334099}
+#action,#night{background:#233b4a;color:#fff3d4;border:1px solid #deb98191}
+#action:active,#night:active{background:#6e6058}
+/* Le terrain prime ; les cibles tactiles gardent leur taille. */
+header{inset:max(12px,env(safe-area-inset-top)) 12px auto;}
+header span,header b{padding:5px 9px;border-radius:10px;font-size:13px;
+  background:#142935bc;border:1px solid #d6bd8b69;color:#fff4d8}
+#phase{border-left:2px solid #e8bc79}
+#hint{width:max-content;max-width:calc(100% - 34px);left:50%;right:auto;transform:translateX(-50%);
+  top:48px;padding:4px 8px;font-size:13px;font-weight:650;border-radius:9px;
+  background:#172e3ab8;border:1px solid #d9b78655;transition:opacity .28s}
+#hint.discret{opacity:0}
+#stick{background:#19344f76;border-color:#e6d3ad89}
+#stick i{border:1px solid #ffedc5;background:#f8dfaecf}
+#action,#night{background:#1d3443cf;border-radius:13px}

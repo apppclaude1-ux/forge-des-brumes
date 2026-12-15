@@ -1,0 +1,6 @@
+360x740 : TACTILE dimensions=(410.0, 844.0) distance=6.72 pont=true nuit=true touches=2 vaincus=1
+390x844 : TACTILE dimensions=(390.0, 844.0) distance=6.81 pont=true nuit=true touches=2 vaincus=1
+412x915 : TACTILE dimensions=(390.0, 866.0) distance=6.79 pont=true nuit=true touches=2 vaincus=1
+movie : TACTILE dimensions=(390.0, 844.0) distance=11.07 pont=true nuit=true touches=12 vaincus=4
+charge-avant : MESURE profil=390x844 n=300 instances_dans_le_champ=20 moyenne=46.98_ms p95=87.68_ms
+charge-apres : MESURE profil=390x844 n=300 instances_dans_le_champ=20 moyenne=41.05_ms p95=48.60_ms

@@ -1,0 +1,3 @@
+ENCOCHE_NATIVE durée=12.20 vues=4
+ENCOCHE_NATIVE durée=12.22 vues=4
+ENCOCHE_NATIVE durée=12.21 vues=4

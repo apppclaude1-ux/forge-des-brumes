@@ -1,0 +1,14 @@
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#172b30;color:#f6e5ca}
+*{box-sizing:border-box}
+body{margin:0;overscroll-behavior:none}
+main{width:min(100%,520px);margin:auto;height:100dvh;padding: max(8px,env(safe-area-inset-top)) 12px max(6px,env(safe-area-inset-bottom));display:grid;grid-template-rows:auto auto 1fr auto;gap:8px;min-height:0}
+header p{font-size:12px;letter-spacing:.17em;font-weight:700;color:#eab592;margin:0 0 2px}
+h1{font-size:clamp(21px,6vw,29px);line-height:1.04;margin:0}
+#choix{display:flex;gap:6px}
+button{min-height:56px;flex:1;background:#233d43;border:1px solid #6f827e;border-radius:8px;color:#ffe9ca;font-size:15px;font-weight:650;padding:7px;cursor:pointer}
+button[aria-pressed=true]{background:#ead2b1;color:#203238;border-color:#ead2b1}
+button:focus-visible{outline:2px solid #facea0;outline-offset:3px}
+figure{min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:5px;margin:0}
+video{background:#e1c8a4;width:100%;height:100%;min-height:0;object-fit:contain;display:block;border-radius:7px}
+figcaption,footer{font-size:14px;line-height:1.12}
+footer{color:#bfc8bc}

@@ -1,0 +1,5 @@
+360x740.log:TACTILE dimensions=(410.0, 844.0) distance=7.67 pont=true nuit=true touches=3 vaincus=1
+390x844.log:TACTILE dimensions=(390.0, 844.0) distance=7.65 pont=true nuit=true touches=3 vaincus=1
+412x915.log:TACTILE dimensions=(390.0, 866.0) distance=7.48 pont=true nuit=true touches=3 vaincus=1
+charge.log:MESURE profil=390x844 n=300 instances_dans_le_champ=20 moyenne=43.93_ms p95=58.57_ms
+movie.log:TACTILE dimensions=(390.0, 844.0) distance=14.00 pont=true nuit=true touches=8 vaincus=4

@@ -1,0 +1,43 @@
+{
+  "victory": [
+    {
+      "from": 1,
+      "to": 2,
+      "phase": "day",
+      "donjon": 54,
+      "or": 5,
+      "assaillantsRepousses": 5,
+      "reparations": 0,
+      "batiments": 3
+    },
+    {
+      "from": 2,
+      "to": 3,
+      "phase": "day",
+      "donjon": 54,
+      "or": 5,
+      "assaillantsRepousses": 14,
+      "reparations": 3,
+      "batiments": 6
+    },
+    {
+      "from": 3,
+      "to": 3,
+      "phase": "won",
+      "donjon": 48,
+      "or": 0,
+      "assaillantsRepousses": 27,
+      "reparations": 7,
+      "batiments": 8
+    }
+  ],
+  "defeat": [
+    {
+      "phase": "lost",
+      "hp": 0,
+      "day": 1,
+      "built": 0
+    }
+  ],
+  "errors": []
+}

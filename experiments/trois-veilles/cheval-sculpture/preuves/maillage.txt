@@ -1,0 +1,2 @@
+ARMURE_OBJS 12
+SCULPT {"source_triangles": 142552, "jeu_triangles": 27084, "sommets": 13536, "objet": "CHEVAL | une peau continue"}

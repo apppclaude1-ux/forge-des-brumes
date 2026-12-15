@@ -1,0 +1,7 @@
+# Le Garde des Passes · Références documentaires
+La photo de Claud n’a pas été utilisée. Aucun scan, modèle, son ou pack extérieur n’est inclus.
+
+- [University of Minnesota Extension — Conformation of the horse](https://extension.umn.edu/agriculture/animals-and-livestock/horse/conformation-of-the-horse) : équilibre de la cage, de l’épaule et de l’encolure, relation du grasset au jarret. Sert à distinguer la ligne de l’antérieur et le retour plus anguleux du postérieur.
+- [University of Missouri Extension — Horses: Conformation, Form to Function](https://extension.missouri.edu/publications/g2837) : pente d’épaule, masse de croupe et alignement jarret-canon-boulet. Sert à établir le profil et les appuis du sculpt, sans reprise d’image.
+- [University of Minnesota — Crâne et mandibule](https://vanat.ahc.umn.edu/ungDissect/Lab18/Lab18.html) et [Met — Crinet](https://www.metmuseum.org/art/collection/search/27460) : l’étude précédente Encoche reste la base des repères anatomiques de la tête et du principe de lames d’encolure chevauchantes. Le champ de sculpture est recalé et fusionné au nouveau corps, pas posé en pièce rapportée.
+- [Met — Armor for Field and Tilt](https://www.metmuseum.org/art/collection/search/22973) : exemple de protection composée, incluant des éléments de bras et de selle distincts. Les lignes, le casque ouvert, les ornements, les matériaux et la cape sont des créations du projet, pas une reconstitution de cet ensemble historique.

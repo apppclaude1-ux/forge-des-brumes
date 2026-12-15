@@ -1,0 +1,26 @@
+[
+  {
+    "portrait": "360x740",
+    "bascule_tactile": true,
+    "temps_conserve_s": 4.25,
+    "aucun_scroll": true,
+    "zones_tactiles_min_px": 56,
+    "erreurs_console": 0
+  },
+  {
+    "portrait": "390x844",
+    "bascule_tactile": true,
+    "temps_conserve_s": 4.25,
+    "aucun_scroll": true,
+    "zones_tactiles_min_px": 56,
+    "erreurs_console": 0
+  },
+  {
+    "portrait": "412x915",
+    "bascule_tactile": true,
+    "temps_conserve_s": 4.25,
+    "aucun_scroll": true,
+    "zones_tactiles_min_px": 56,
+    "erreurs_console": 0
+  }
+]

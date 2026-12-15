@@ -1,0 +1,60 @@
+{
+  "portrait": "360x740",
+  "timeline": [
+    {
+      "seconds": 0.76,
+      "event": "Arrivée, état neuf",
+      "batiments": 0,
+      "or": 9
+    },
+    {
+      "seconds": 1.57,
+      "event": "Construction Mur",
+      "x": -2,
+      "z": 5,
+      "or": 8
+    },
+    {
+      "seconds": 2.69,
+      "event": "Construction Mur",
+      "x": 2,
+      "z": 5,
+      "or": 7
+    },
+    {
+      "seconds": 5.99,
+      "event": "Construction Caserne",
+      "x": -2,
+      "z": -6,
+      "or": 3
+    },
+    {
+      "seconds": 7.31,
+      "event": "Construction Tour",
+      "x": -5,
+      "z": -2,
+      "or": 0
+    },
+    {
+      "seconds": 9.16,
+      "event": "Aperçu de la vague"
+    },
+    {
+      "seconds": 9.42,
+      "event": "Torches allumées"
+    },
+    {
+      "seconds": 12.84,
+      "event": "Combat"
+    },
+    {
+      "seconds": 18.01,
+      "event": "Aube 2",
+      "jour": 2,
+      "or": 3,
+      "repousses": 5,
+      "reparations": 1
+    }
+  ],
+  "consoleErrors": 0
+}

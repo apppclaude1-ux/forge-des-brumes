@@ -1,0 +1,3 @@
+360 740 {"move":3.9586144598153776,"phase":"night","errors":0}
+390 844 {"move":3.8487659599027224,"phase":"night","errors":0}
+412 915 {"move":3.770956605797925,"phase":"night","errors":0}
