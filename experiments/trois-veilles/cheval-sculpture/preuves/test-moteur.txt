@@ -1,0 +1,3 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ENCOCHE_ASSETS peau_yeux=3 crins=27 armure_fixations=12
