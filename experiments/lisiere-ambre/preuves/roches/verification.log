@@ -1,0 +1,89 @@
+AVANT 360 740
+APRES 360 740
+AVANT 390 844
+APRES 390 844
+AVANT 412 915
+APRES 412 915
+{
+  "checks": [
+    {
+      "preset": "AVANT",
+      "viewport": [
+        360,
+        740
+      ],
+      "rect": [
+        360,
+        740,
+        360,
+        740
+      ]
+    },
+    {
+      "preset": "APRES",
+      "viewport": [
+        360,
+        740
+      ],
+      "rect": [
+        360,
+        740,
+        360,
+        740
+      ]
+    },
+    {
+      "preset": "AVANT",
+      "viewport": [
+        390,
+        844
+      ],
+      "rect": [
+        390,
+        844,
+        390,
+        844
+      ]
+    },
+    {
+      "preset": "APRES",
+      "viewport": [
+        390,
+        844
+      ],
+      "rect": [
+        390,
+        844,
+        390,
+        844
+      ]
+    },
+    {
+      "preset": "AVANT",
+      "viewport": [
+        412,
+        915
+      ],
+      "rect": [
+        412,
+        915,
+        412,
+        915
+      ]
+    },
+    {
+      "preset": "APRES",
+      "viewport": [
+        412,
+        915
+      ],
+      "rect": [
+        412,
+        915,
+        412,
+        915
+      ]
+    }
+  ],
+  "errors": []
+}

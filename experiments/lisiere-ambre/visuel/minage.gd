@@ -8,6 +8,8 @@ const DEPTH=Vector3(.327,0,.945)
 const STONE=["#465d79","#586d86","#657f98","#809bad","#344963","#4a6682"]
 const GRASS=preload("res://visuel/clairiere.gdshader")
 const GLASS=preload("res://visuel/vignette.gdshader")
+const SCULPT=preload("res://visuel/roches/amas-sculpte.glb")
+const LIT_GROUND=preload("res://visuel/roches/clairiere_eclairee.gdshader")
 var rng:=RandomNumberGenerator.new()
 var clock:=0.0
 var cam:Camera3D
@@ -21,6 +23,7 @@ var ink:=Color("#132d40")
 var art:=Node3D.new()
 var mats:Dictionary={}
 var still:=false
+var audit_before:=false
 var root_pos:Vector3
 
 func p(u:float,v:float,h:=0.0)->Vector3:return RIGHT*u+DEPTH*v+Vector3.UP*h
@@ -49,6 +52,9 @@ func _ready()->void:
 	rng.seed=45123;add_child(art)
 	if OS.has_feature("web"):
 		still=bool(JavaScriptBridge.eval("new URLSearchParams(location.search).has('still')",true))
+		audit_before=bool(JavaScriptBridge.eval("new URLSearchParams(location.search).has('avant')",true))
+	else:
+		audit_before=OS.get_cmdline_user_args().has("--avant")
 	cam=Camera3D.new();cam.projection=Camera3D.PROJECTION_ORTHOGONAL;cam.size=CAM_SIZE
 	cam.keep_aspect=Camera3D.KEEP_HEIGHT;cam.far=80;add_child(cam)
 	var aim:=p(.0,.0,.58)
@@ -59,8 +65,11 @@ func _ready()->void:
 	dress()
 	kiln(2.62,-.54,1.10)
 	kiln(3.55,-2.33,.63)
-	for r in [[-.94,-2.30,1.03,1.05],[-1.88,-1.56,1.23,.90],[.06,-2.97,.93,.95],[.94,-1.98,.70,.87],[-.60,-.82,.81,.76],[-2.64,-2.69,.55,.72]]:
-		rock(r[0],r[1],r[2],r[3])
+	if audit_before:
+		for r in [[-.94,-2.30,1.03,1.05],[-1.88,-1.56,1.23,.90],[.06,-2.97,.93,.95],[.94,-1.98,.70,.87],[-.60,-.82,.81,.76],[-2.64,-2.69,.55,.72]]:
+			rock(r[0],r[1],r[2],r[3])
+	else:
+		sculpted_cluster()
 	protagonist=OREE.instantiate();art.add_child(protagonist);root_pos=p(-.56,.54,.02)
 	protagonist.position=root_pos;protagonist.rotation.y=2.62
 	wrist=protagonist.find_child("BrasOutil",true,false)
@@ -80,13 +89,21 @@ func light()->void:
 	e.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;e.ambient_light_color=Color("#b8d5ff");e.ambient_light_energy=.68
 	var w:=WorldEnvironment.new();w.environment=e;add_child(w)
 	var sun:=DirectionalLight3D.new();add_child(sun);sun.rotation_degrees=Vector3(-51,-55,0)
-	sun.light_energy=.78;sun.light_color=Color("#e5f5ff");sun.shadow_enabled=false
+	sun.light_energy=.78;sun.light_color=Color("#e5f5ff");sun.shadow_enabled=not audit_before
+	if not audit_before:
+		sun.rotation_degrees=Vector3(-52,-53,0)
+		sun.light_color=Color("#eff2ef");sun.light_energy=.66;sun.light_specular=.18
+		sun.directional_shadow_mode=DirectionalLight3D.SHADOW_ORTHOGONAL
+		sun.directional_shadow_max_distance=24.0
+		sun.shadow_bias=.060;sun.shadow_normal_bias=.55
+		sun.shadow_blur=1.55;sun.shadow_opacity=.85
 	var bounce:=DirectionalLight3D.new();add_child(bounce);bounce.rotation_degrees=Vector3(-37,112,0)
 	bounce.light_color=Color("#7af3ce");bounce.light_energy=.15
 
 func land()->void:
 	var plane:=PlaneMesh.new();plane.size=Vector2(70,70)
-	var m:=ShaderMaterial.new();m.shader=GRASS;put(plane,p(0,0,-.015),m)
+	var m:=ShaderMaterial.new();m.shader=GRASS if audit_before else LIT_GROUND
+	var floor_plane:=put(plane,p(0,0,-.015),m);floor_plane.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func shade(u:float,v:float,sx:float,sz:float,strength:float,sy:=.0)->void:
 	var plane:=PlaneMesh.new();plane.size=Vector2(2,2)
@@ -96,7 +113,7 @@ func shade(u:float,v:float,sx:float,sz:float,strength:float,sy:=.0)->void:
 		uniform float strength=.5;
 		void fragment(){float d=length((UV-.5)*2.);ALBEDO=vec3(.014,.055,.064);ALPHA=strength*(1.-smoothstep(.17,1.,d));}"""
 	var m:=ShaderMaterial.new();m.shader=sh;m.set_shader_parameter("strength",strength)
-	var n:=put(plane,p(u,v,.012+sy),m);n.scale=Vector3(sx,1,sz);n.rotation.y=.333
+	var n:=put(plane,p(u,v,.012+sy),m);n.scale=Vector3(sx,1,sz);n.rotation.y=.333;n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func ring_mesh(sides:int,loops:Array,face_colors:Array,seed:=0)->ArrayMesh:
 	# Biseaux et facettes formés par les profils, pas par une texture d'image.
@@ -143,6 +160,18 @@ func rock(u:float,v:float,r:float,h:float)->void:
 			var m:=ring_mesh(5,[[.064,.06,.02,0,0],[.09,.07,.15,0,0],[.01,.01,.27,.03,0]],[Color("#329ea6"),Color("#63c0bb"),Color("#9de8d4")],i+4)
 			var n:=facets(m,p(u-r*.20+i*.2,v+.26,h*.80),-.33)
 			n.rotation.z=.36+i*.1
+
+func sculpted_cluster()->void:
+	var stone:Node3D=SCULPT.instantiate()
+	art.add_child(stone)
+	for r in [[-.94,-2.30,1.04],[-1.92,-1.56,1.22],[.04,-3.02,1.02],[.96,-2.01,.71],[-.56,-.88,.75],[-2.65,-2.68,.56]]:
+		shade(r[0]+.10,r[1]+.09,r[2]*1.18,r[2]*.94,.26)
+	# Filets rares et localisés pour que le minéral reste bleu, pas phosphorescent.
+	for i in 5:
+		var u:float=-1.98+i*.11
+		var m:=ring_mesh(5,[[.048,.042,.0,0,0],[.056,.045,.072,0,0],[.006,.007,.13,.024,0]],[Color("#308285"),Color("#57aaa9"),Color("#8ac6bb")],i+4)
+		var n:=facets(m,p(u,-1.40+.072*sin(i*.88),.95),.43)
+		n.rotation.z=.27+i*.09
 
 func terrace()->void:
 	var coords=[[-8.,-6.40],[-4.8,-6.32],[-3.4,-5.56],[-1.1,-5.90],[.62,-5.00],[2.5,-5.11],[4.5,-6.07],[8.,-5.62]]
