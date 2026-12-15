@@ -1,0 +1,14 @@
+combat et écaille
+bois et minerai
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+false !== true
+
+    at /workspace/scratch/a2d05c223383/lisiere-ambre/visuel/tests/android.cjs:125:40 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: 'strictEqual',
+  diff: 'simple'
+}

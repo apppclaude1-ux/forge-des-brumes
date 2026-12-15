@@ -1,0 +1,17 @@
+{
+  "view": [
+    390,
+    844,
+    1
+  ],
+  "gpu": "ANGLE SwiftShader (rendu logiciel)",
+  "spawned": 30,
+  "visible": 30,
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.7390.0 Safari/537.36",
+  "frames": 120,
+  "visibleMin": 30,
+  "visibleMax": 30,
+  "averageMs": 303.8766666666668,
+  "p95Ms": 366.59999999999854,
+  "errors": []
+}
