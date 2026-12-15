@@ -1,0 +1,56 @@
+[
+  {
+    "portrait": "360x740",
+    "screen": {
+      "w": 360,
+      "h": 740,
+      "scrollH": 740,
+      "scrollW": 360
+    },
+    "state": {
+      "cleared": 0,
+      "distance": 1.44611543416977,
+      "hits": 1,
+      "hp": 5,
+      "running": true
+    },
+    "consoleErrors": 0,
+    "warnings": []
+  },
+  {
+    "portrait": "390x844",
+    "screen": {
+      "w": 390,
+      "h": 844,
+      "scrollH": 844,
+      "scrollW": 390
+    },
+    "state": {
+      "cleared": 0,
+      "distance": 1.57735956087708,
+      "hits": 1,
+      "hp": 5,
+      "running": true
+    },
+    "consoleErrors": 0,
+    "warnings": []
+  },
+  {
+    "portrait": "412x915",
+    "screen": {
+      "w": 412,
+      "h": 915,
+      "scrollH": 915,
+      "scrollW": 412
+    },
+    "state": {
+      "cleared": 0,
+      "distance": 1.24997593741864,
+      "hits": 1,
+      "hp": 5,
+      "running": true
+    },
+    "consoleErrors": 0,
+    "warnings": []
+  }
+]
