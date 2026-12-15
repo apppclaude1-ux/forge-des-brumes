@@ -15,10 +15,10 @@ try{for(const [w,h] of [[360,740],[390,844],[412,915]]){
   await p.evaluate(()=>{ document.querySelector('video').currentTime=4.25; });
   await p.waitForFunction(()=>Math.abs(document.querySelector('video').currentTime-4.25)<.09);
   await p.getByRole('button',{name:'B · Sprites 2,5D'}).tap();
-  await p.waitForFunction(()=>document.querySelector('video').currentSrc.endsWith('/b.webm')&&Math.abs(document.querySelector('video').currentTime-4.25)<.10);
+  await p.waitForFunction(()=>document.querySelector('video').dataset.side==='b'&&Math.abs(document.querySelector('video').currentTime-4.25)<.10);
   assert.equal(await p.getByRole('button',{name:'B · Sprites 2,5D'}).getAttribute('aria-pressed'),'true');
   await p.getByRole('button',{name:'A · Sculpture 3D'}).tap();
-  await p.waitForFunction(()=>document.querySelector('video').currentSrc.endsWith('/a.webm')&&Math.abs(document.querySelector('video').currentTime-4.25)<.10);
+  await p.waitForFunction(()=>document.querySelector('video').dataset.side==='a'&&Math.abs(document.querySelector('video').currentTime-4.25)<.10);
   assert.deepEqual(error,[]);
   const row={portrait:w+'x'+h,bascule_tactile:true,temps_conserve_s:4.25,aucun_scroll:true,zones_tactiles_min_px:Math.min(...bounds.slice(2)),erreurs_console:0};results.push(row);console.log(JSON.stringify(row));
   await c.close();
