@@ -10,7 +10,28 @@ function modal(title,msg,button,fn,back=false){paused=true;$('h1').textContent=t
 $('#ok').onclick=()=>{dlg.close();paused=false;cb?.();};
 $('#action').onclick=()=>build(s);
 $('#night').onclick=()=>{if(s.phase==='day'){const[a,b]=waves[s.day-1];modal('Veille '+s.day+' sur 3',a+' coureurs'+(b?' et '+b+' brise-murs':'')+' arrivent par le pont et les sentiers du sud. Les tours, les soldats et le roi frappent automatiquement. Échap ou Annuler pour rester au jour.','Allumer les torches',()=>start(s),true);if(!$('#cancel')){const q=document.createElement('button');q.id='cancel';q.textContent='Annuler';q.style.marginLeft='7px';q.onclick=()=>{dlg.close();paused=false;};dlg.append(q);}$('#cancel').hidden=false;}};
-function controls(){const l=nearby(s);$('#phase').textContent=s.phase==='night'?'Veille '+s.day+' / 3':'Aube '+s.day+' / 3';$('#gold').textContent='◆ '+s.gold;$('#night').hidden=s.phase!=='day';$('#action').hidden=s.phase!=='day'||!l;$('#action').textContent=l?l.k+' · '+cost[l.k]+' ◆':'';$('#hint').textContent=s.phase==='night'?'Donjon '+s.hp+' / 54  ·  '+(s.enemies.length+waves[s.day-1].reduce((a,b)=>a+b)-s.queue)+' assaillants':l?'Emplacement : '+l.k:s.day===1?'Place-toi sur une parcelle pour bâtir.':'Aube : +'+s.income+' ◆  ·  bâtiments restaurés';if(!dlg.open&&['won','lost'].includes(s.phase)){if($('#cancel'))$('#cancel').hidden=true;modal(s.phase==='won'?'Le royaume tient':'Le donjon est tombé',s.defeated+' assaillants repoussés.','Rejouer',()=>{s=newGame();});}}
+const hud={phase:$('#phase'),gold:$('#gold'),night:$('#night'),action:$('#action'),hint:$('#hint')};
+function textIf(el,txt){if(el.textContent!==txt)el.textContent=txt;}
+function hideIf(el,hide){if(el.hidden!==hide)el.hidden=hide;}
+let lastDom=-1;
+function controls(){
+  // Pas de mutation du DOM à chaque vsync : les valeurs textuelles changent peu.
+  if(clock-lastDom<.082)return;lastDom=clock;
+  const l=nearby(s), isNight=s.phase==='night', isDay=s.phase==='day';
+  textIf(hud.phase,(isNight?'Veille ':'Aube ')+s.day+' / 3');
+  textIf(hud.gold,'◆ '+s.gold);
+  hideIf(hud.night,!isDay);hideIf(hud.action,!isDay||!l);
+  if(l)textIf(hud.action,l.k+' · '+cost[l.k]+' ◆');
+  const remaining=isNight?s.enemies.length+waves[s.day-1].reduce((a,b)=>a+b)-s.queue:0;
+  const hint=isNight?'Donjon '+s.hp+' · '+remaining+' assaillant'+(remaining!==1?'s':''):l?'Emplacement : '+l.k:s.day===1?'Approche-toi d’une parcelle.':'Aube : +'+s.income+' ◆  ·  bâtiments restaurés';
+  textIf(hud.hint,hint);
+  const silence=isDay&&!l&&s.day===1&&clock>5.6;
+  if(hud.hint.classList.contains('discret')!==silence)hud.hint.classList.toggle('discret',silence);
+  if(!dlg.open&&['won','lost'].includes(s.phase)){
+    if($('#cancel'))$('#cancel').hidden=true;
+    modal(s.phase==='won'?'Le royaume tient':'Le donjon est tombé',s.defeated+' assaillants repoussés.','Rejouer',()=>{s=newGame();clock=0;lastDom=-1;});
+  }
+}
 const j=$('#stick');function drag(e){const r=j.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,d=Math.max(32,Math.hypot(x,y));joy.x=x/d;joy.y=y/d;j.firstElementChild.style.transform='translate('+joy.x*28+'px,'+joy.y*28+'px)';}
 j.onpointerdown=e=>{if(joy.id!==null)return;joy.id=e.pointerId;j.setPointerCapture(e.pointerId);drag(e);};j.onpointermove=e=>{if(joy.id===e.pointerId)drag(e);};j.onpointerup=j.onpointercancel=j.onlostpointercapture=()=>{joy={x:0,y:0,id:null};j.firstElementChild.style.transform='';};
 addEventListener('keydown',e=>{keys.add(e.code);if(e.code==='KeyE')build(s);if(e.code==='KeyN')$('#night').click()});addEventListener('keyup',e=>keys.delete(e.code));

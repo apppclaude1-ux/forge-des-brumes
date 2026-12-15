@@ -6,6 +6,10 @@ Défends un petit royaume construit entre les deux ponts de la rivière. Tout le
 - De jour, tu peux prendre ton temps. Maison 2 or, caserne 4, tour 3, mur 1. Mise de départ : 9. À chaque aube : 3 or + 2 par maison, bâtiments restaurés et 14 PV de réparation au donjon.
 - « Veille » montre la prochaine vague ; « Allumer les torches » la déclenche. Le roi frappe automatiquement, les archers des tours et les soldats combattent seuls. Le donjon doit survivre à trois veilles (5, 9 puis 13 ennemis). Les murs attirent les assaillants proches. La perte du donjon entraîne la défaite.
 
+## Passe graphique « Céramique et marée »
+
+[Rapport, comparatif et audits des trois itérations](RAPPORT-GRAPHIQUE.md) · [Prise continue](preuves/graphismes/jeu-continu.mp4). Aucun changement de règles : le travail porte sur les volumes, la matière, la lumière, la lecture du combat et la cadence.
+
 ## Passe DA : cuivre le jour, bleu d’encre la nuit
 
 [Rapport, comparatifs et six portraits](RAPPORT-DA.md) · [Prise continue de la première veille](preuves/prise-continue.mp4). Le rendu est désormais dans vue.mjs, sans dépendance d’exécution. La boucle des trois veilles, les coûts, l’or et les vagues ne changent pas. Le départ a été déplacé sur la route et le corps du donjon bloque la monture comme son apparence le suggère.

@@ -8,3 +8,15 @@ body{background:#263743}
 #stick i{background:#f8dfaf;box-shadow:0 2px 6px #24334099}
 #action,#night{background:#233b4a;color:#fff3d4;border:1px solid #deb98191}
 #action:active,#night:active{background:#6e6058}
+/* Le terrain prime ; les cibles tactiles gardent leur taille. */
+header{inset:max(12px,env(safe-area-inset-top)) 12px auto;}
+header span,header b{padding:5px 9px;border-radius:10px;font-size:13px;
+  background:#142935bc;border:1px solid #d6bd8b69;color:#fff4d8}
+#phase{border-left:2px solid #e8bc79}
+#hint{width:max-content;max-width:calc(100% - 34px);left:50%;right:auto;transform:translateX(-50%);
+  top:48px;padding:4px 8px;font-size:13px;font-weight:650;border-radius:9px;
+  background:#172e3ab8;border:1px solid #d9b78655;transition:opacity .28s}
+#hint.discret{opacity:0}
+#stick{background:#19344f76;border-color:#e6d3ad89}
+#stick i{border:1px solid #ffedc5;background:#f8dfaecf}
+#action,#night{background:#1d3443cf;border-radius:13px}

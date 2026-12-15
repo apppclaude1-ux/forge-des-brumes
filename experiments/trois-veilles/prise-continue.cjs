@@ -41,6 +41,11 @@ async function run(browser,width,height,record){
       await p.tap('#action');
       const s=await state();assert.equal(s.lots[i].b,true);
       stamp('Construction '+l.k,{x:l.x,z:l.z,or:s.gold});await sleep(record?450:130);
+      if(record&&i===6){
+        await go(-4.42,5.80,.29);await go(-10.52,5.80,.31);
+        stamp('Pont traversé');await capture('pont');await sleep(330);
+        await go(-4.38,5.80,.30);
+      }
     }
     await go(-2.72,1.81,.34);await go(-.03,1.74,.34);
     await capture('jour-bati');

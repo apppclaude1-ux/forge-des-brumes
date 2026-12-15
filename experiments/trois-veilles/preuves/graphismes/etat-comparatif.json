@@ -1,0 +1,34 @@
+[
+  {
+    "nom": "avant",
+    "t": 3.648000000000003,
+    "attendus": 5,
+    "vivants": 4,
+    "places": [
+      "Maison",
+      "Maison",
+      "Caserne",
+      "Tour",
+      "Tour",
+      "Mur",
+      "Mur"
+    ],
+    "arme": -1.08
+  },
+  {
+    "nom": "apres",
+    "t": 3.648000000000003,
+    "attendus": 5,
+    "vivants": 4,
+    "places": [
+      "Maison",
+      "Maison",
+      "Caserne",
+      "Tour",
+      "Tour",
+      "Mur",
+      "Mur"
+    ],
+    "arme": -1.08
+  }
+]
