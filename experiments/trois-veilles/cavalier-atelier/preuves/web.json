@@ -1,0 +1,41 @@
+[
+  {
+    "portrait": "360x740",
+    "dimensions": [
+      360,
+      740,
+      360,
+      740
+    ],
+    "relecture_tactile": true,
+    "phase_avant_relance": 3.79883333333333,
+    "consoleErrors": 0,
+    "warnings": []
+  },
+  {
+    "portrait": "390x844",
+    "dimensions": [
+      390,
+      844,
+      390,
+      844
+    ],
+    "relecture_tactile": true,
+    "phase_avant_relance": 3.88398333333333,
+    "consoleErrors": 0,
+    "warnings": []
+  },
+  {
+    "portrait": "412x915",
+    "dimensions": [
+      412,
+      915,
+      412,
+      915
+    ],
+    "relecture_tactile": true,
+    "phase_avant_relance": 3.87903333333333,
+    "consoleErrors": 0,
+    "warnings": []
+  }
+]

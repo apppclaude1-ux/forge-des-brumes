@@ -1,0 +1,2 @@
+ATELIER portraits=(390.0, 844.0) durée=10.83 pivots=30 maillages=106 captures=4
+ATELIER portraits=(390.0, 844.0) durée=10.82 pivots=30 maillages=106 captures=0
