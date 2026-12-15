@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="580" viewBox="0 0 1000 580">
+ <title>Épure originale de la tête et du casque</title>
+ <rect width="1000" height="580" fill="#eee5d9"/>
+ <path d="M56 126H944M56 457H944M489 147V457" stroke="#b3a798" fill="none"/>
+ <g font-family="sans-serif" fill="#2c3b42"><text x="60" y="58" font-size="15" letter-spacing="3">ATELIER DES VEILLES · ÉPURE 01</text>
+ <text x="60" y="101" font-size="31">Tête et casque, avant le volume</text>
+ <text x="60" y="482" font-size="18">Profil · chanfrein, arcade, ganache</text>
+ <text x="521" y="482" font-size="18">Trois quarts · arête, fente, joue</text></g>
+ <g stroke="#29363f" stroke-width="3" stroke-linejoin="round">
+ <path d="M120 405L184 322L199 268L212 228L209 168L226 185L239 225L266 228L292 248L318 272L353 300L395 329L416 353L397 373L356 374L320 350L291 344L270 331L246 344L206 403Z" fill="#546068"/>
+ <path d="M237 228L265 229L321 277L357 310L407 340L416 352L396 354L351 331L304 306L270 268L244 265Z" fill="#868680"/>
+ <path d="M215 260L233 242L255 252L265 274L248 295L232 326L239 351L201 399L185 383L211 325Z" fill="#68747a"/>
+ <path d="M249 282L276 281L301 302L322 326L357 346L398 354L394 370L359 368L323 349L294 343L271 329L246 342L240 321Z" fill="#414b53"/>
+ <path d="M265 266L251 273L248 283L270 284L278 279Z" fill="#253238"/>
+ <path d="M356 331L381 341L407 348L415 357L403 367L381 365L363 357Z" fill="#737973"/>
+ <path d="M392 347L404 348L407 357L395 361L388 355Z" fill="#28343d"/>
+ <path d="M283 255L307 269L328 290L357 310L350 311L318 296L293 278Z" fill="#ccc1a9" stroke="none"/>
+ <path d="M250 301L282 315L319 326L364 344" stroke="#9e684e" stroke-width="8" fill="none"/><circle cx="337" cy="337" r="10" stroke="#b08a5d" stroke-width="4" fill="none"/>
+ <path d="M632 378L594 323L600 264L632 226L696 203L757 220L798 263L808 317L777 378L721 406L668 405Z" fill="#bfb297"/>
+ <path d="M632 226L686 214L716 230L735 264L713 297L656 297L608 289L599 270Z" fill="#dbcaab"/>
+ <path d="M696 203L716 230L735 264L798 263L760 227Z" fill="#e1ceb0"/>
+ <path d="M735 264L799 263L795 314L766 325L713 297Z" fill="#9e927c"/>
+ <path d="M608 288L659 299L710 289L756 310L767 324L737 348L696 355L650 348L624 335Z" fill="#34404b"/>
+ <path d="M608 286L655 299L715 282L772 317L739 327L691 312L655 316L620 309Z" fill="#70808b"/>
+ <path d="M624 335L654 348L649 386L669 403L625 373Z" fill="#a89b84"/>
+ <path d="M737 348L765 328L771 360L739 391L699 404L701 368Z" fill="#dfcaa9"/>
+ <path d="M625 241L634 215L659 196L697 188L729 198L752 220L724 214L692 213L661 221Z" fill="#a3473c"/>
+ <path d="M690 230L715 271L756 316" fill="none" stroke="#f1dbb3" stroke-width="2"/>
+ </g>
+ <path d="M239 270H130M275 301L300 404H414M358 312L377 248H444M709 289L744 188H905M735 355L858 385H940" stroke="#90796c" fill="none"/>
+ <g font-family="sans-serif" font-size="13" fill="#604d46"><text x="60" y="272">Arcade</text><text x="320" y="422">Plan de la joue</text><text x="375" y="241">Chanfrein</text><text x="831" y="179">Arête</text><text x="852" y="408">Joue biseautée</text></g>
+</svg>
