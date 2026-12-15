@@ -1,0 +1,1 @@
+ARGILE_ASSET {"triangles_corps_source": 169404, "faces_corps_export": 115797, "union_tete_cou": true, "objets": 5}

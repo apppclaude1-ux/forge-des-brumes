@@ -1,0 +1,41 @@
+[
+  {
+    "portrait": "360x740",
+    "dimensions": [
+      360,
+      740,
+      360,
+      740
+    ],
+    "controle_tactile": true,
+    "vue_assise_visage_deux_mains": true,
+    "erreurs_console": 0,
+    "warnings": []
+  },
+  {
+    "portrait": "390x844",
+    "dimensions": [
+      390,
+      844,
+      390,
+      844
+    ],
+    "controle_tactile": true,
+    "vue_assise_visage_deux_mains": true,
+    "erreurs_console": 0,
+    "warnings": []
+  },
+  {
+    "portrait": "412x915",
+    "dimensions": [
+      412,
+      915,
+      412,
+      915
+    ],
+    "controle_tactile": true,
+    "vue_assise_visage_deux_mains": true,
+    "erreurs_console": 0,
+    "warnings": []
+  }
+]
