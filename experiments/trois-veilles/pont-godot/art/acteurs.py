@@ -43,8 +43,9 @@ def export(name):
  bpy.ops.export_scene.gltf(filepath=str(OUT/(name+'.glb')),export_format='GLB',export_cameras=False,export_lights=False)
 def horse():
  reset();r=empty('Cavalier');c=empty('Corps',r,(0,0,1.04));head=empty('Tete',c,(0,-.7,.32))
- ivory=mat('Robe ivoire','e0c8a9');light=mat('Chanfrein crème','f7e5ca');sepia=mat('Baie brûlée','8a5a51');dark=mat('Crins de thé','4f3d45')
+ ivory=mat('Robe ivoire chaud','ead8ba');light=mat('Chanfrein crème','fff2d6');sepia=mat('Baie brûlée','8a5a51');dark=mat('Crins de thé','4b3b40')
  mantle=mat('Pétrole profond','2e6572');bright=mat('Azur de sel','68a9a8');brass=mat('Laiton patiné','dfac5d',.48,.065);saddle=mat('Cuir fauve','744650')
+ verm=mat('Cape vermillon','a7353c');inner=mat('Doublure grenat','602732');flag_cream=mat('Fil du fanion ivoire','f6e8cd',.81,.10)
  charcoal=mat('Fer bruni','383949');human=mat('Chair ambre','e6a980');ink=mat('Encre marine','2b3c50')
  # Cross sections from croup to breast; narrower waist and angular chest.
  loft('Encolure et flancs',ivory,[(-.82,.21,.23,0,-.03),(-.56,.35,.32,0,-.01),(-.17,.30,.286,0,-.005),(.26,.31,.31,0,.0),(.62,.27,.325,0,.014),(.79,.18,.21,0,.013)],c,10,'y')
@@ -85,12 +86,16 @@ def horse():
  loft('Tête du roi',human,[(0,.091,.087,0,0),(.063,.136,.105,0,0),(.225,.141,.112,0,0),(.258,.116,.096,0,.014)],visor,9)
  ico('Nez',human,(0,-.108,.118),(.042,.056,.046),visor)
  for side in [-1,1]:ico('Œil',ink,(side*.063,-.103,.162),(.025,.022,.028),visor,2)
- loft('Couronne laiton',brass,[(.219,.143,.124,0,0),(.277,.153,.127,0,0)],visor,10)
+ # Pans évasés et dents taillées dans la même silhouette, sans micro-ornements.
+ loft('Cerceau de couronne',brass,[(.214,.155,.137,0,0),(.260,.166,.146,0,0),(.286,.162,.144,0,0)],visor,10)
  for i in range(5):
-  ang=i*2*pi/5;spar('Dent de couronne',brass,(cos(ang)*.126,sin(ang)*.114,.264),(cos(ang)*.155,sin(ang)*.135,.360),.031,.003,visor,5)
+  ang=i*2*pi/5+pi/10
+  spar('Pointe de couronne',brass,(cos(ang)*.143,sin(ang)*.127,.263),(cos(ang)*.172,sin(ang)*.151,.378 if i%2 else .390),.048,.008,visor,5)
  cape=empty('Cape',rider,(0,.125,.37))
- piece('Cape pétrole',mantle,[(-.18,0,0),(.18,0,0),(.268,.20,-.41),(.184,.36,-.68),(-.26,.36,-.62),(-.28,.19,-.33)],.033,cape)
- piece('Galon',bright,[(-.24,.218,-.42),(.24,.218,-.405),(.220,.245,-.475),(-.242,.247,-.49)],.037,cape)
+ cloak=piece('Cape vermillon',verm,[(-.20,0,.0),(.20,0,.0),(.265,.175,-.36),(.193,.326,-.65),(-.218,.326,-.60),(-.272,.183,-.31)],.042,cape)
+ cloak.data.materials.append(inner)
+ for f in cloak.data.polygons:
+  if f.normal.y<.03: f.material_index=1
  for sign,tag in [(-1,'G'),(1,'D')]:
   arm=empty('Bras'+tag,rider,(sign*.177,0,.34));spar('Bras et brassard',mantle,(0,0,0),(sign*.07,-.12,-.20),.086,.059,arm)
   spar('Gantelet',human,(sign*.066,-.12,-.20),(sign*.050,-.29,-.16),.060,.047,arm)
@@ -104,7 +109,12 @@ def horse():
    weapon.rotation_euler=(.99,.23,-.52)
  flag=empty('Drapeau',c,(.13,.37,.31))
  spar('Hampe en laiton',brass,(0,0,0),(0,0,.87),.025,.015,flag)
- piece('Bannière bleue',bright,[(0,0,.84),(.36,.15,.74),(.26,.26,.54),(0,0,.64)],.024,flag)
+ contour=[(0,.85),(.44,.812),(.35,.726),(.46,.646),(0,.62)]
+ piece('Bannière vermillon',verm,[(x,.18*x,z) for x,z in contour],.032,flag)
+ # Un seul losange de sel, même signe sur l’avers et le revers.
+ emblem=[(.114,.741),(.202,.801),(.291,.735),(.202,.678)]
+ for side in (-1,1):
+  piece('Losange de sel',flag_cream,[(x,.18*x+side*.022,z) for x,z in emblem],.009,flag)
  export('cavalier')
 def foot(kind):
  reset()

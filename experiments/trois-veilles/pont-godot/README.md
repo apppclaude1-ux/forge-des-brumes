@@ -1,5 +1,7 @@
 # Les Trois Veilles : le pont des salines
 
+**Nouvelle passe : [Vermeil](VERMEIL.md).** Prototype alternatif, l’ancienne adresse continue de servir la version mesurée ci-dessous.
+
 [Prototype jouable](https://les-trois-veilles.ochreforum9.chatgpt.site/pont/) : un seul passage en vraie 3D orthographique Godot, pas un portage des Trois Veilles. Le jeu Canvas reste intact. Joystick à gauche, bascule jour/nuit en bas à droite. En mêlée, le roi attaque automatiquement ; les défenseurs et la tour l’assistent. Clavier : flèches ou ZQSD, puis N.
 
 ## Prouvé par test

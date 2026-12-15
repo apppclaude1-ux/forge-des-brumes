@@ -19,6 +19,8 @@ var sun:DirectionalLight3D
 var fill:DirectionalLight3D
 var water:ShaderMaterial
 var soil:ShaderMaterial
+var contact_light:OmniLight3D
+var contact_pulse:=0.0
 var lumieres:Array[Dictionary]=[]
 var moods:Array[Dictionary]=[]
 var smoke:Array[Dictionary]=[]
@@ -27,6 +29,9 @@ var fx:Array[Dictionary]=[]
 var time:=0.0
 var dusk:=0.0
 var at_night:=false
+var wave_sent:=0
+var anticipation:=0.0
+var poised:Dictionary={}
 var night_age:=0.0
 var swing:=0.0
 var cooldown:=0.0
@@ -64,8 +69,11 @@ func _ready()->void:
         if o.name.begins_with("Terrain"):o.material_override=soil
     create_lights()
     create_river()
-    flash=material(Color(1.0,.73,.47,.35),.28,true)
+    flash=material(Color(.79,.88,1.0,.50),.28,true)
     create_atmosphere()
+    contact_light=OmniLight3D.new();contact_light.light_color=Color("#dceaff")
+    contact_light.light_energy=0.0;contact_light.omni_range=1.47;contact_light.omni_attenuation=1.7
+    add_child(contact_light)
     actor=KNIGHT.instantiate()
     actor.position=INITIAL
     actor.position.y=surface(actor.position.x,actor.position.z)
@@ -83,8 +91,8 @@ func _ready()->void:
             create_troop(i%3,Vector3(-3.53+float(i%5)*1.44,0,-.8+floorf(float(i)/5.)*1.04),i)
             troops.back().n.scale=Vector3.ONE*.66
     else:
-        create_troop(2,Vector3(.28,0,-.28),0)
-        create_troop(2,Vector3(1.92,0,1.89),1)
+        create_troop(2,Vector3(3.21,0,-2.39),0)
+        create_troop(2,Vector3(3.58,0,1.65),1)
     if mode in ["proof","movie"]:
         call_deferred("scripted_walk")
 func altitude(x:float,z:float)->float:
@@ -107,7 +115,7 @@ func river_x(z:float)->float:
     return -1.68+.46*sin(-.36*z)+.15*cos(.57*z)
 func floor_ok(p:Vector3)->bool:
     if absf(p.x-river_x(p.z))<2.10 and absf(p.z-BRIDGE_Z)>.68:return false
-    for v in [Vector2(.24,-1.26),Vector2(3.12,-.28),Vector2(2.94,-3.38),Vector2(-4.34,-2.42),Vector2(1.64,-2.31)]:
+    for v in [Vector2(.24,-1.59),Vector2(3.16,-.19),Vector2(2.99,-3.77),Vector2(1.64,-2.31)]:
         if Vector2(p.x,p.z).distance_to(v)<.69:return false
     return true
 func create_lights()->void:
@@ -119,14 +127,14 @@ func create_lights()->void:
     environment.ambient_light_energy=.39
     environment.tonemap_mode=Environment.TONE_MAPPER_LINEAR
     environment.fog_enabled=true
-    environment.fog_density=.009
+    environment.fog_density=.004
     environment.fog_light_color=Color("#a3b2a1")
     var world_env:=WorldEnvironment.new();world_env.environment=environment;add_child(world_env)
-    sun=DirectionalLight3D.new();sun.rotation_degrees=Vector3(-36,-41,0);sun.light_color=Color("#ffdaa5");sun.light_energy=.78
+    sun=DirectionalLight3D.new();sun.rotation_degrees=Vector3(-37,-31,0);sun.light_color=Color("#ffe3b9");sun.light_energy=.66
     sun.shadow_enabled=true
     sun.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
     sun.directional_shadow_max_distance=24
-    sun.shadow_bias=.28;sun.shadow_normal_bias=1.05;add_child(sun)
+    sun.shadow_bias=.48;sun.shadow_normal_bias=1.14;add_child(sun)
     fill=DirectionalLight3D.new();fill.rotation_degrees=Vector3(-38,115,0);fill.light_color=Color("#b4ded9");fill.light_energy=.12;add_child(fill)
 func create_river()->void:
     var n:=MeshInstance3D.new();var pl:=PlaneMesh.new();pl.size=Vector2(33,38);pl.subdivide_width=28;pl.subdivide_depth=40
@@ -154,7 +162,7 @@ func create_atmosphere()->void:
         if i%2==0 or i>=data.lumieres.size()-4:
             ob=OmniLight3D.new();ob.position=p+Vector3(0,.09,.38);ob.light_color=Color("#ffae56");ob.omni_range=2.24
             ob.omni_attenuation=1.75;ob.light_energy=0.0;add_child(ob)
-        lumieres.append({"n":n,"light":ob,"at":float(i)*.83})
+        lumieres.append({"n":n,"light":ob,"at":float(i)*.83,"force":.58 if p.z < -1.60 else .93})
     var sphere:=SphereMesh.new();sphere.radial_segments=7;sphere.rings=4;sphere.radius=.15;sphere.height=.30
     for i in range(data.fumees.size()):
         var v:Array=data.fumees[i]
@@ -166,18 +174,20 @@ func create_atmosphere()->void:
 func mood(dt:float)->void:
     dusk=move_toward(dusk,1.0 if at_night else .0,dt*.81)
     var n:=smoothstep(0,1,dusk)
-    sun.rotation_degrees=Vector3(-36,-41,0).lerp(Vector3(-48,-53,0),n)
-    sun.light_energy=lerpf(.78,.32,n)
-    sun.light_color=Color("#ffdaa5").lerp(Color("#88b6fa"),n)
+    sun.rotation_degrees=Vector3(-37,-31,0).lerp(Vector3(-48,-53,0),n)
+    sun.light_energy=lerpf(.66,.36,n)
+    sun.light_color=Color("#ffe3b9").lerp(Color("#a2bcfa"),n)
     environment.ambient_light_color=Color("#dfded0").lerp(Color("#86aacc"),n)
-    environment.ambient_light_energy=lerpf(.39,.28,n)
+    environment.ambient_light_energy=lerpf(.31,.36,n)
     environment.fog_light_color=Color("#a3b2a1").lerp(Color("#354578"),n)
     environment.background_color=Color("#b69e89").lerp(Color("#253252"),n)
-    fill.light_energy=lerpf(.12,.07,n);water.set_shader_parameter("veille",n);soil.set_shader_parameter("veille",n)
+    fill.light_energy=lerpf(.087,.075,n);water.set_shader_parameter("veille",n);soil.set_shader_parameter("veille",n)
     for q in lumieres:
         q.n.visible=n>.38
         if is_instance_valid(q.light):
-            q.light.light_energy=n*(.83+.14*sin(time*11.7+q.at)+.09*sin(time*18.1-q.at))
+            q.light.light_energy=q.force*n*(.73+.10*sin(time*11.7+q.at)+.07*sin(time*18.1-q.at))
+    contact_pulse=maxf(0.0,contact_pulse-dt*4.2)
+    contact_light.light_energy=contact_pulse*.74*dusk
     for q in smoke:
         var t:=fmod(time*.37+q.phase,1.0)
         q.n.position=q.home+Vector3(-t*.46,t*.92,t*.11+sin(t*5+q.phase)*.13)
@@ -192,10 +202,9 @@ func create_troop(kind:int,p:Vector3,i:int)->void:
         b[k]=n.find_child(k,true,false)
     troops.append({"n":n,"b":b,"kind":kind,"home":n.position,"hp":5 if kind==1 else 3,"phase":i*.74,"swing":0.0,"cd":.0,"hit":.0,"dead":.0,"pieces":n.find_children("*","MeshInstance3D",true,false),"lit":false})
 func toggle()->void:
-    at_night=not at_night;night_age=0;arrow_tick=0
+    at_night=not at_night;night_age=0;arrow_tick=0;poised={};anticipation=0
     if at_night:
-        for i in range(4):
-            create_troop(i%2,Vector3(1.72+float(i%2)*.99,0,2.99+float(i/2)*.53),i+2)
+        wave_sent=0
         hud.annonce="Protège le pont"
     else:
         for i in range(troops.size()-1,-1,-1):
@@ -203,6 +212,14 @@ func toggle()->void:
                 troops[i].n.queue_free();troops.remove_at(i)
         hud.annonce="Traverse jusqu’à la porte"
     hud.veille=at_night
+
+func place_wave()->void:
+    # Entrées individuelles : le premier coup se lit avant que la foule arrive.
+    const DELAYS=[.54,3.98,5.08,6.20]
+    const STAGING=[Vector3(1.66,0,-.55),Vector3(2.94,0,3.62),Vector3(1.03,0,3.35),Vector3(2.78,0,2.79)]
+    if wave_sent<DELAYS.size() and night_age>=DELAYS[wave_sent]:
+        create_troop(wave_sent%2,STAGING[wave_sent],wave_sent+2)
+        wave_sent+=1
 func input_keyboard()->Vector2:
     var right:=Input.is_physical_key_pressed(KEY_RIGHT) or Input.is_physical_key_pressed(KEY_D)
     var left:=Input.is_physical_key_pressed(KEY_LEFT) or Input.is_physical_key_pressed(KEY_Q) or Input.is_physical_key_pressed(KEY_A)
@@ -234,17 +251,21 @@ func closest(p:Vector3,r:float)->Dictionary:
         var d:=p.distance_to(m.n.position)
         if d<r:r=d;t=m
     return t
-func strike(m:Dictionary,dir:Vector3,damage:int,source:Vector3,from_arrow:bool=false)->void:
+func strike(m:Dictionary,dir:Vector3,damage:int,source:Vector3,from_arrow:bool=false,from_guard:bool=false)->void:
     if m.hp<=0:return
-    m.hp-=damage;m.hit=.27
-    m.n.position+=dir*.185
+    m.hp-=damage;m.hit=.29
+    var recoil:Vector3=m.n.position+dir*(.15 if from_arrow or from_guard else .30)
+    if floor_ok(recoil):m.n.position=recoil
     hits+=1
     if m.hp<=0:defeated+=1
-    var p:Vector3=m.n.position+Vector3.UP*1.12
-    number(str(damage),p+Vector3.UP*.43)
-    particles(p,dir,Color("#ffd38c"),8 if from_arrow else 12)
+    var p:Vector3=m.n.position+Vector3.UP*.94
+    if hits>1:number(str(damage),p+Vector3.UP*.43)
+    particles(p,dir,Color("#ffd6a2") if from_arrow or from_guard else Color("#e8f4ff"),5 if from_arrow or from_guard else 9)
     if from_arrow:arrow(source,p)
-    else:arc(actor.position+dir*.41+Vector3.UP*1.14,dir,Color("#ffe1a3"))
+    elif not from_guard:
+        arc(source+dir*.41+Vector3.UP*.90,dir,Color("#eaf4ff"))
+        ground_ring(m.n.position,Color("#e7f2ff"),.34)
+        contact_light.position=m.n.position+Vector3(.10,.90,.38);contact_pulse=1.0
 func arc(p:Vector3,dir:Vector3,tint:Color)->void:
     var st:=SurfaceTool.new();st.begin(Mesh.PRIMITIVE_TRIANGLES)
     for i in range(18):
@@ -253,9 +274,16 @@ func arc(p:Vector3,dir:Vector3,tint:Color)->void:
         var u:=Vector3(sin(a),0,cos(a));var v:=Vector3(sin(b),0,cos(b))
         st.add_vertex(u*1.30);st.add_vertex(v*1.30);st.add_vertex(v*1.09)
         st.add_vertex(u*1.30);st.add_vertex(v*1.09);st.add_vertex(u*1.09)
-    var m:=material(tint,.60,true);m.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+    var m:=material(tint,.12,true);m.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+    m.cull_mode=BaseMaterial3D.CULL_DISABLED;m.no_depth_test=true
     var o:=meshprop(st.commit(),m,p);o.rotation=Vector3(.28,atan2(dir.x,dir.z),-.24)
     fx.append({"n":o,"kind":0,"t":.22,"max":.22})
+func ground_ring(p:Vector3,tint:Color,lifetime:float)->void:
+    var g:=TorusMesh.new()
+    g.inner_radius=.42;g.outer_radius=.49;g.rings=18;g.ring_segments=5
+    var m:=material(tint,.15,true);m.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+    var o:=meshprop(g,m,Vector3(p.x,surface(p.x,p.z)+.066,p.z))
+    fx.append({"n":o,"kind":4,"t":lifetime,"max":lifetime})
 func arrow(start_pos:Vector3,end_pos:Vector3)->void:
     var q:=BoxMesh.new();q.size=Vector3(.044,.045,.62)
     var o:=meshprop(q,material(Color("#f7d8a1"),.61),start_pos)
@@ -287,6 +315,9 @@ func process_fx(dt:float)->void:
         elif f.kind==2:
             f.n.position.y+=dt*.69
             var c:Color=f.n.modulate;c.a=minf(1,t*3);f.n.modulate=c
+        elif f.kind==4:
+            var c:Color=f.n.material_override.albedo_color;c.a=minf(1.0,t*1.9);f.n.material_override.albedo_color=c
+            f.n.scale=Vector3.ONE*(1.0+(.26*(1.0-t)))
         else:
             f.n.position=f.from.lerp(f.to,1-t)+Vector3.UP*sin(t*PI)*.44
 func rotate_bone(d:Dictionary,key:String,r:Vector3)->void:
@@ -340,7 +371,7 @@ func update_troop(m:Dictionary,dt:float)->void:
         n.position.z=m.home.z+cos(time*2.2+m.phase)*.14
         moving=1
     elif m.kind==2:
-        if at_night and night_age>.9:
+        if at_night and (night_age>3.74 or wave_sent>1):
             var enemy:=closest(n.position,3.8)
             if not enemy.is_empty():
                 var d:Vector3=(enemy.n.position-n.position)*Vector3(1,0,1)
@@ -350,8 +381,7 @@ func update_troop(m:Dictionary,dt:float)->void:
                 elif m.cd<=0:
                     m.cd=1.19
                     m.swing=1.0
-                    enemy.hp-=1;enemy.hit=.19
-                    if enemy.hp<=0:defeated+=1
+                    strike(enemy,d.normalized(),1,n.position,false,true)
                 n.rotation.y=lerp_angle(n.rotation.y,atan2(d.x,d.z),minf(1,dt*12))
         else:
             var z:float=m.home.z+.24*sin(time*1.25+m.phase)
@@ -360,9 +390,15 @@ func update_troop(m:Dictionary,dt:float)->void:
             moving=.30
             n.rotation.y=.5*sin(time*.78+m.phase)
     elif at_night:
-        var d:Vector3=(actor.position-n.position)*Vector3(1,0,1)
-        if d.length()>1.14:
-            n.position+=d.normalized()*dt*(1.9 if m.kind==0 else 1.24);moving=1
+        var goal:=actor.position
+        var traversing:=goal.x<.88 and n.position.x>.88 and absf(n.position.z-BRIDGE_Z)>.23
+        if traversing:goal=Vector3(1.12,n.position.y,BRIDGE_Z)
+        var d:Vector3=(goal-n.position)*Vector3(1,0,1)
+        if traversing or d.length()>1.14:
+            var walk_to:=n.position+d.normalized()*dt*(1.82 if m.kind==0 else 1.24)
+            if floor_ok(walk_to):n.position=walk_to;moving=1
+            elif floor_ok(Vector3(n.position.x,n.position.y,walk_to.z)):n.position.z=walk_to.z;moving=1
+            elif floor_ok(Vector3(walk_to.x,n.position.y,n.position.z)):n.position.x=walk_to.x;moving=1
         elif m.cd<=0:
             m.cd=1.28;m.swing=1.0;hurt=.35;shake=.095
             particles(actor.position+Vector3.UP*.94,d.normalized(),Color("#ffac72"),5)
@@ -395,11 +431,12 @@ func update_troop(m:Dictionary,dt:float)->void:
 func view(dt:float)->void:
     var p:=actor.position
     var aspect:=get_viewport().get_visible_rect().size.aspect()
-    camera.size=maxf(18.6,9.33/maxf(.25,aspect))
-    var target:=Vector3(-.13+clampf(p.x*.113,-.32,.36),.26,-.32+clampf(p.z*.13,-.26,.31))
+    camera.size=maxf(16.0,7.88/maxf(.25,aspect)) if mode!="bench" else maxf(18.6,9.33/maxf(.25,aspect))
+    var target:=Vector3(.17+clampf(p.x*.28,-1.03,.86),.39,.12+clampf(p.z*.13,-.25,.25))
+    if mode=="bench":target=Vector3(-.13,.26,-.21)
     cam_focus=cam_focus.lerp(target,minf(1,dt*3.45))
     var j:=Vector3(sin(time*154)*shake*.13,cos(time*131)*shake*.088,0)
-    camera.position=cam_focus+Vector3(-4.1,10.05,13.2)+j
+    camera.position=cam_focus+Vector3(-4.65,7.90,12.85)+j
     camera.look_at(cam_focus+Vector3.UP*.11)
 func _process(delta:float)->void:
     if mode=="bench" and last_usecs>0:
@@ -419,21 +456,30 @@ func _process(delta:float)->void:
     shake=maxf(0,shake-dt)
     if at_night and mode!="bench":
         night_age+=dt
+        place_wave()
         arrow_tick-=dt
+        anticipation=maxf(0,anticipation-dt)
         if night_age>.98:
-            var opponent:=closest(actor.position,1.69)
-            if not opponent.is_empty() and cooldown<=0:
-                cooldown=.50;swing=1
-                var direction:Vector3=(opponent.n.position-actor.position)*Vector3(1,0,1)
-                face=atan2(direction.x,direction.z)
-                strike(opponent,direction.normalized(),2,actor.position)
-                shake=.105
-            if arrow_tick<=0:
+            var opponent:=closest(actor.position,1.77)
+            if not poised.is_empty():
+                if anticipation==0:
+                    if poised.hp>0 and actor.position.distance_to(poised.n.position)<2.06:
+                        var direction:Vector3=(poised.n.position-actor.position)*Vector3(1,0,1)
+                        face=atan2(direction.x,direction.z)
+                        swing=1;shake=.081
+                        strike(poised,direction.normalized(),2,actor.position)
+                    poised={};cooldown=.51
+            elif not opponent.is_empty() and cooldown<=0:
+                poised=opponent;anticipation=.21
+                var approach:Vector3=(opponent.n.position-actor.position)*Vector3(1,0,1)
+                face=atan2(approach.x,approach.z)
+                ground_ring(opponent.n.position,Color("#d7b4ff"),.19)
+            if arrow_tick<=0 and night_age>3.75:
                 var t:=closest(Vector3(1.40,0,.8),4.8)
                 if not t.is_empty():
-                    arrow_tick=1.40
+                    arrow_tick=1.75
                     strike(t,Vector3(.06,0,.89),1,Vector3(1.64,2.1,-2.31),true)
-            if closest(Vector3(1,0,2),19).is_empty():hud.annonce="Le passage est libre"
+            if wave_sent==4 and closest(Vector3(1,0,2),19).is_empty():hud.annonce="Le passage est libre"
     elif not at_night and crossed:
         hud.annonce="La porte des salines"
     for m in troops:update_troop(m,dt)
@@ -476,23 +522,26 @@ func scripted_walk()->void:
     await snap("01-jour")
     await gesture(34,-10,.87)
     await snap("02-pont")
-    await gesture(34,-10,.93)
-    await delay(.55)
+    await gesture(34,-10,.21)
+    await delay(.68)
+    await snap("04-focus-jour")
     touch(hud.action(),1,true);touch(hud.action(),1,false)
-    await delay(1.14)
-    await gesture(27,18,.29)
-    for i in range(54):
-        await delay(.135)
-        if hits>=2:
+    for i in range(150):
+        await delay(.03)
+        if hits>=1:
             await snap("03-nuit")
             break
+    for i in range(65):
+        await delay(.10)
+        if hits>=2:break
+    await gesture(34,-10,.78)
     if mode=="movie":
-        await delay(2.45)
-        await gesture(-30,20,.62)
+        await delay(2.0)
+        await gesture(24,16,.47)
         await delay(.70)
-        await gesture(-32,-12,.74)
-        await delay(.82)
-        await gesture(20,-19,.60)
+        await gesture(-32,-12,.52)
+        await delay(.85)
+        await gesture(20,-19,.42)
         await delay(1.12)
     var passed:bool=crossed and at_night and hits>=2
     print("TACTILE dimensions=%s distance=%.2f pont=%s nuit=%s touches=%d vaincus=%d" % [get_viewport().get_visible_rect().size,travel,crossed,at_night,hits,defeated])

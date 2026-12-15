@@ -61,15 +61,21 @@ def altitude(x,y):
  if d<1.38:return -.96
  t=clamp((d-1.38)/1.15,0,1);t=t*t*(3-2*t)
  return -.96+(base+.96)*t
-stone=[mat('Grès '+str(i),c) for i,c in enumerate(['c5ad89','9f8d77','b6a384','d8c09c','8d8072','e5cdaa'])]
+stone=[mat('Grès '+str(i),c) for i,c in enumerate(['b9a98c','9f8f77','b0a087','c3b399','9a8b75','cbbba0'])]
 old=[mat('Roche '+str(i),c) for i,c in enumerate(['888578','948976','aca08c','736f66'])]
-tile=[mat('Terre cuite '+str(i),c) for i,c in enumerate(['b16c51','cc845e','974c47','d69260'])]
-slate=[mat('Ardoise '+str(i),c) for i,c in enumerate(['40666b','567b79','355760','728f81'])]
-plants=[mat('Feuillage '+str(i),c) for i,c in enumerate(['52664d','687e54','83a261','92a769','9eab70','b0a65e','627964','7d9e82'])]
+tile=[mat('Terre cuite '+str(i),c) for i,c in enumerate(['78665b','857166','69574f','87776a'])]
+slate=[mat('Ardoise '+str(i),c) for i,c in enumerate(['435c65','506a70','3c5059','566d74'])]
+plants=[mat('Feuillage '+str(i),c) for i,c in enumerate(['394d49','435a4e','576c58','677c60','6f8569','667652','466354','526d5b'])]
 wood=mat('Chêne fumé','795747')
 dark=mat('Bois des volets','4a4544')
 bronze=mat('Cuivre rouge','af7752',.52)
-cloth=mat('Toile de safran','cf9156')
+cloth=mat('Toile grège','a59b7b')
+chalk=mat('Fronton clair','d9c7a6')
+herald=mat('Émail grenat','73342e')
+reed=mat('Jonc sec','9a9560')
+marsh=mat('Bassin de saumure','5c8985',.47)
+claybed=mat('Argile des bassins','888b6a')
+sea=mat('Dents de sel','c9bd9e')
 clay=mat('Argile au soleil','d9ac72')
 lime=mat('Enduit ivoire','ead3a5')
 green=mat('Chaux de salicorne','a5ab83')
@@ -110,7 +116,7 @@ for cx,cy,r,num in [(-5.4,1.6,.89,7),(-5.9,3.8,1.22,8),(-4.2,5.6,1.4,5),(3.8,4.4
  for j in range(num):
   x=cx+R.uniform(-1.04,1.04);y=cy+R.uniform(-1.15,1.14);rr=r*R.uniform(.50,.96)
   z=altitude(x,y);ico('Banc de roche',old[j%4],(x,y,z+.10),(rr,rr*R.uniform(.71,1.02),rr*R.uniform(.56,1.0)),sub=2,rot=R.random()*pi)
-for i in range(75):
+for i in range(47):
  y=R.uniform(-13,15);x=shore(y)+(1 if i%2 else -1)*R.uniform(1.86,2.21);r=R.uniform(.11,.28)
  if abs(y+1.05)<1.02:continue
  ico('Galets de rive',old[i%4],(x,y,altitude(x,y)+.036),(r,r*.76,r*.45),sub=1)
@@ -121,7 +127,7 @@ for i in range(22):
  x=BX+(i-10.5)*.244
  for j in range(3):
   yy=BY+(j-1)*.49+R.uniform(-.014,.014)
-  cube('Pavé',stone[(i+j)%5],(x,yy,deck(x)-.056),(.249,.496,.118),R.uniform(-.021,.021))
+  cube('Pavé',stone[[0,2,2,3,5][(i+j)%5]],(x,yy,deck(x)-.056),(.249,.496,.118),R.uniform(-.021,.021))
 for side in [-1,1]:
  y=BY+side*.805
  for i in range(19):
@@ -197,18 +203,30 @@ def house(x,y,w,d,h,k):
   for s in [-1,1]:rod('Poteau de halle',wood,(x+s*.49,yy-.61,z),(x+s*.49,yy-.61,z+.87),.038,.033)
   cube('Table du marché',wood,(x,yy-.63,z+.44),(.66,.36,.076))
   for j in range(5):ico('Poires du marché',field[j],(x+.11*(j-2),yy-.63,z+.512),(.074,.060,.063),2)
-house(.24,1.26,1.21,1.42,1.30,1)
-house(3.12,.28,1.64,1.57,1.53,0)
-house(2.94,3.38,1.34,1.30,1.23,2)
-house(-4.34,2.42,1.22,1.21,1.27,0)
+house(.24,1.59,1.02,1.42,1.04,1)
+house(3.16,.19,1.67,1.58,1.39,0)
+house(2.99,3.77,1.24,1.12,1.11,2)
+
 # Porte salinière : deux jambages, ombre de tunnel et tour d'octroi.
 gx,gy=1.64,2.32;gz=altitude(gx,gy)
 for s in [-1,1]:
- xx=gx+s*.71; y=gy+.17
- loft('Tour octogonale',stone[0],[(xx,y,gz-.22,.43,.44),(xx,y,gz+.12,.43,.43),(xx,y,gz+1.71,.35,.36),(xx,y,gz+1.90,.43,.44),(xx,y,gz+2.04,.42,.42)],8)
- loft('Chapeau d’ardoise',slate[1],[(xx,y,gz+2.03,.49,.50),(xx,y,gz+2.25,.39,.39),(xx,y,gz+2.69,.035,.035)],8)
- recess(xx,y-.387,gz+1.23,.16,.28,glass)
- lamps.append([xx,gz+.87,-(y-.47)])
+ xx=gx+s*.76; y=gy+.17
+ h=2.15 if s<0 else 1.80
+ loft('Fût de porte',stone[0],[(xx,y,gz-.22,.48,.48),(xx,y,gz+.12,.48,.47),(xx,y,gz+h-.39,.36,.38),(xx,y,gz+h-.11,.47,.49),(xx,y,gz+h,.45,.46)],8)
+ for zz in [.19,.76,h-.29]:
+  loft('Assise saillante',stone[3],[(xx,y,gz+zz,.463 if zz<.2 else .396,.45 if zz<.2 else .406),(xx,y,gz+zz+.058,.457 if zz<.2 else .392,.441 if zz<.2 else .404)],8)
+ loft('Flèche d’ardoise',slate[1],[(xx,y,gz+h,.52,.52),(xx,y,gz+h+.22,.41,.42),(xx,y,gz+h+(.87 if s<0 else .44),.035,.035)],8)
+ recess(xx,y-.387,gz+1.15,.16,.28,glass)
+ lamps.append([xx,gz+.83,-(y-.47)])
+ for j in range(4):
+  ax=xx+(-.15 if j%2 else .11);cube('Boutisse claire',stone[3],(ax,y-.433+j*.026,gz+.32+.26*j),(.17,.065,.09))
+for side in [-1,1]:
+ x=gx+side*.49
+ cube('Pilastre de pierre blanche',chalk,(x,gy-.34,gz+.45),(.16,.27,.87))
+ cube('Base du pilastre',stone[3],(x,gy-.41,gz+.12),(.23,.32,.17))
+# Médaillon du sel : une taille claire plutôt qu’un second étendard.
+plate('Émail du linteau',herald,[(gx,gy-.254,gz+1.56),(gx-.165,gy-.254,gz+1.78),(gx,gy-.254,gz+1.98),(gx+.165,gy-.254,gz+1.78)],.068)
+plate('Marque du diamant',chalk,[(gx,gy-.297,gz+1.66),(gx-.071,gy-.297,gz+1.78),(gx,gy-.297,gz+1.90),(gx+.071,gy-.297,gz+1.78)],.032)
 for i in range(11):
  t=i*pi/11;u=(i+1)*pi/11;y=gy-.21
  plate('Claveau portail',stone[(i+1)%5],[(gx-.47*cos(t),y,gz+.88+.57*sin(t)),(gx-.47*cos(u),y,gz+.88+.57*sin(u)),(gx-.62*cos(u),y,gz+.88+.74*sin(u)),(gx-.62*cos(t),y,gz+.88+.74*sin(t))],.37)
@@ -234,16 +252,50 @@ def tree(x,y,s,k):
   rod('Branche',wood,(x,y,z+.56*s),(xx,yy,z+1.03*s),.060*s,.025*s,6)
   ico('Corps de feuillage',plants[(i+k)%8],(xx,yy,z+(.95+i*.11)*s),(.49*s,.43*s,.44*s),2,rot=a)
  ico('Haut de couronne',plants[(k+3)%8],(top[0],top[1]+.04,z+1.31*s),(.51*s,.43*s,.59*s),2)
-for x,y,s,k in [(-5.44,-.13,1.38,2),(-5.13,1.04,1.1,3),(-5.25,3,1.48,2),(-4.76,3.8,1.32,0),(-5.96,2.45,1.65,5),(-3.64,5.8,1.56,6),(4.03,4.04,1.5,2),(4.88,2.5,1.31,7),(5.39,.51,1.30,0),(5.10,-3.56,1.62,4),(2.6,-4.46,.75,2),(-4.96,-4.06,1.39,1),(1.26,5.96,1.37,6),(.2,6.35,1.81,3)]:
+# Écrans d’arbres, posés à la main hors de la trajectoire.
+for x,y,s,k in [(-5.86,2.20,1.68,0),(-5.26,3.33,1.53,1),(-4.62,4.14,1.14,2),(-3.92,5.23,1.35,1),(3.86,4.19,1.33,2),(4.76,3.54,1.59,1),(5.15,.90,1.35,0),(5.13,-2.62,1.43,7),(-5.93,-4.58,1.34,0),(-5.14,-5.40,1.15,2),(2.38,5.95,1.9,6),(.6,6.32,1.51,1)]:
  tree(x,y,s,k)
-for i in range(57):
- x=R.uniform(-7.3,6.95);y=R.uniform(-7.0,7.9);z=altitude(x,y)
- if abs(x-shore(y))<2.1 or pathdist(x,y)<.83 or (-4.65<x<3.8 and -.99<y<4.2):continue
- for j in range(3):
-  q=x+R.uniform(-.11,.12);r=y+R.uniform(-.14,.09)
-  rod('Herbe des berges',plants[i%6],(q,r,z),(q+.06,r+.095,z+.16+R.uniform(.03,.16)),.028,.002,4)
- if i%4==0:ico('Fleur saline',field[i%5],(x,y,z+.24),(.090,.076,.061),1)
-for x,y in [(-4.07,-1.95),(.41,-1.99),(.57,-.32),(2.69,.38)]:
+# Banquettes de vase taillées dans la pente, trois casiers de saumure au ras du sol.
+mud=mat('Vase de digue','646b52')
+def basin(x,y,w,d):
+ z=altitude(x,y)+.038
+ t=-.11; f=cos(t);g=sin(t)
+ def pc(a,b):return (x+a*f-b*g,y+a*g+b*f)
+ cube('Assise de glaise',mud,(x,y,z-.063),(w+.11,d+.09,.207),t)
+ cube('Remous de saumure',marsh,(x,y,z+.014),(w-.16,d-.15,.027),t)
+ for sign in [-1,1]:
+  cube('Levée de vase',claybed,(*pc(sign*(w-.065)/2,0),z+.033),(.125,d,.093),t)
+  cube('Levée de vase',claybed,(*pc(0,sign*(d-.065)/2),z+.032),(w,.116,.088),t)
+  for j in range(5):
+   u=(j-2)*(w/5.4)
+   if (j+sign)%3!=0:ico('Croûte de sel',sea,(*pc(u,sign*(d-.14)/2),z+.052),(.07,.025,.02),1,rot=.4*j)
+ for j in range(2):
+  u=(j-.5)*.10
+  cube('Raidisseur de vanne',wood,(*pc(u,-d*.47),z+.081),(.047,.036,.19),t)
+ cube('Vanne de bois',wood,(*pc(0,-d*.47),z+.047),(.16,.038,.12),t)
+for p in [(1.74,-3.17,1.37,.68),(2.26,-4.03,1.47,.74),(3.11,-3.08,.96,.69)]:basin(*p)
+# Muret en banquette de l’ancien chemin paludier, répété par assises et non par accessoires.
+def wall_line(points):
+ for (x0,y0),(x1,y1) in zip(points,points[1:]):
+  dx=x1-x0;dy=y1-y0;ln=math.hypot(dx,dy);n=math.ceil(ln/.36)
+  a=math.atan2(dy,dx)
+  for j in range(n):
+   t=(j+.5)/n;x=x0+t*dx;y=y0+t*dy;z=altitude(x,y)
+   cube('Assise de restanque',old[j%4],(x,y,z+.105),(ln/n+.012,.27,.25),a)
+   if j%6!=4:cube('Couronnement de restanque',stone[[1,2,4][j%3]],(x,y,z+.221),(ln/n+.022,.36,.078),a+.017*(j%3-1))
+wall_line([(-5.65,4.23),(-4.56,4.57),(-3.85,4.67)])
+wall_line([(1.28,4.05),(1.85,4.47),(2.83,4.54),(3.44,4.86)])
+wall_line([(3.55,-4.55),(3.14,-4.26),(3.04,-3.93)])
+for x,y,s in [(-3.21,-4.92,.47),(-3.57,-4.78,.41),(-3.73,-5.03,.32),(.75,-4.56,.40),(.93,-4.84,.22)]:
+ ico('Roche de pied de berge',old[3],(x,y,altitude(x,y)+.08),(s,s*.75,s*.44),2,rot=y)
+# Ponctuations regroupées : roseaux aux deux virages, pas de semis uniforme.
+for cx,cy,k in [(-3.52,-2.20,0),(-2.87,-4.27,1),(.12,-3.87,1),(.19,-2.56,0),(-3.55,2.83,0),(.66,3.92,0)]:
+ for j in range(7):
+  x=cx+.19*cos(j*2.39);y=cy+.27*sin(j*2.39);z=altitude(x,y)
+  h=.21+.28*R.random()
+  rod('Tiges en touffe',reed if k else plants[3],(x,y,z),(x+.10,y+.05,z+h),.019,.005,4)
+  if k and j%2==0:loft('Épi de jonc',wood,[(x+.10,y+.05,z+h,.022,.023),(x+.117,y+.062,z+h+.093,.019,.019)],5)
+for x,y in [(-4.51,-1.92),(2.84,.53),(3.70,-2.16)]:
  z=altitude(x,y)
  rod('Mât de lanterne',dark,(x,y,z),(x,y,z+1.2),.050,.037,6)
  rod('Potence',dark,(x,y,z+1.18),(x+.19,y,z+1.18),.039,.031,6)
