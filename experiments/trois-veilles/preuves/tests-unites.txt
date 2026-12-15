@@ -1,11 +1,12 @@
-✔ jour sans limite et construction locale (3.350578ms)
-✔ trois nuits, revenus et restauration (13.389325ms)
-✔ défaite sans défense (1.363166ms)
-ℹ tests 3
+✔ jour sans limite et construction locale (8.224744ms)
+✔ trois nuits, revenus et restauration (21.321169ms)
+✔ défaite sans défense (3.402106ms)
+✔ le roi longe le donjon sans traverser sa façade (0.687933ms)
+ℹ tests 4
 ℹ suites 0
-ℹ pass 3
+ℹ pass 4
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 76.637336
+ℹ duration_ms 137.556403

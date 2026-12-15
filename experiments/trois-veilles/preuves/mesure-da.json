@@ -1,0 +1,13 @@
+{
+  "mode": "Canvas 2D, scène instrumentée de 20 ennemis en mouvement, sans IA",
+  "portrait": [
+    390,
+    844
+  ],
+  "n": 300,
+  "moyenne": 18.499666666666656,
+  "p95": 33.30000000000018,
+  "min": 16.5,
+  "max": 33.5,
+  "consoleErrors": 0
+}

@@ -27,10 +27,10 @@ return {p,build,night,go,state};
 try{
 const g=await session();
 for(const i of [0,3,4])await g.build(i);
-await g.go(0,0);
+await g.go(-2.65,1.86,.35);await g.go(0,1.80,.38);
 for(let n=1;n<=3;n++){
- if(n===2){for(const i of [5,6,7])await g.build(i);await g.go(0,0);}
- if(n===3){for(const i of [9,1])await g.build(i);await g.go(0,0);}
+ if(n===2){for(const i of [5,6,7])await g.build(i);await g.go(0,1.80,.38);}
+ if(n===3){await g.go(2.78,1.69,.35);await g.go(2.78,-1.58,.35);await g.build(9);await g.go(2.75,-1.59,.37);await g.go(2.75,1.76,.36);await g.build(1);await g.go(0,1.80,.38);}
  const s=await g.night(), log={from:n,to:s.day,phase:s.phase,donjon:s.hp,or:s.gold,assaillantsRepousses:s.defeated,reparations:s.repairs,batiments:s.lots.filter(l=>l.b).length};out.victory.push(log);console.log(JSON.stringify(log));
  assert.equal(s.phase,n===3?'won':'day');
 }
