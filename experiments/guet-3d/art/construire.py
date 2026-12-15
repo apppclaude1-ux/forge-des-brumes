@@ -68,8 +68,31 @@ def hero():
     for x in [-.16,.16]:
         plate('Liseré',cl,[(x-.051,-.254,.13),(x-.04,-.272,.51),(x+.062,-.25,.62),(x+.09,-.285,.31)],.025,body)
     for z in [.19,.33,.47]:ico('Bouton laiton',em,(0,-.291,z),(.041,.032,.041),body)
-    cape=empty('Cape',body,(0,.27,.54))
-    plate('Cape asymétrique',gold,[(-.35,0,0),(.33,0,0),(.43,.20,-.61),(.21,.26,-.98),(-.07,.21,-.85),(-.41,.18,-.94)],.045,cape)
+    cape=empty('Cape',body,(0,.285,.53))
+    # Cape taillée en panneaux, deux déformations continues exportées comme morphs.
+    verts=[];faces=[]
+    for j in range(8):
+        t=j/7
+        for i in range(7):
+            u=i/3-1
+            verts.append((u*(.325+.119*t)-.036*t,.026+.16*t+.060*u*u*t,-t*(.94+.071*u-.077*u*u)))
+    for j in range(7):
+        for i in range(6):
+            k=j*7+i;faces.extend([(k,k+7,k+8),(k,k+8,k+1)])
+    cloak=mesh('Tissu',verts,faces,gold,cape)
+    for poly in cloak.data.polygons:poly.use_smooth=True
+    uv=cloak.data.uv_layers.new(name='Tissage')
+    for i,loop in enumerate(cloak.data.loops):
+        index=loop.vertex_index;uv.data[i].uv=((index%7)/6,(index//7)/7)
+    cloak.shape_key_add(name='Basis')
+    wind=cloak.shape_key_add(name='Souffle');bank=cloak.shape_key_add(name='Virage')
+    for i,(x,y,z) in enumerate(verts):
+        t=(i//7)/7;u=(i%7)/3-1
+        wind.data[i].co.y+=.36*t*t+.050*sin(u*5+t*4)*t
+        wind.data[i].co.z+=.16*t*t
+        bank.data[i].co.x+=.38*t*t
+        bank.data[i].co.y+=.15*u*t*t
+    gold.use_backface_culling=False
     for x in [-.29,.29]:ico('Broche',em,(x,-.232,.52),(.095,.05,.083),body)
     loft('Menton et tempes',skin,[(-.025,.20,.208,0,0),(.08,.286,.245,0,0),(.35,.294,.249,0,0),(.46,.228,.210,0,0)],head,12)
     ico('Bun',navy,(0,.22,.295),(.24,.17,.27),head,2)
@@ -77,11 +100,16 @@ def hero():
         ico('Oreille',skin,(x,-.014,.18),(.072,.055,.091),head)
         cube('Mèche',navy,(x,-.106,.266),(.07,.20,.209),head,(.04,x*.7,.0))
     ico('Nez',skin,(0,-.257,.168),(.067,.104,.074),head)
-    for x in [-.128,.128]:
-        ico('Blanc de l’œil',cl,(x,-.226,.233),(.073,.038,.047),head,2)
-        ico('Iris',ink,(x,-.26,.235),(.032,.025,.039),head,2)
-        cube('Sourcil',navy,(x,-.24,.308),(.136,.028,.034),head,(0,.13 if x<0 else -.12,0))
-    cube('Bouche',belt,(0,-.227,.079),(.105,.029,.025),head)
+    for x,tag in [(-.127,'G'),(.127,'D')]:
+        eye=empty('Oeil'+tag,head,(x,-.226,.233))
+        ico('Blanc',cl,(0,0,0),(.080,.041,.056),eye,2)
+        ico('Iris',ink,(0,-.041,.001),(.036,.024,.044),eye,2)
+        ico('Reflet',cl,(-.015,-.056,.016),(.013,.012,.014),eye,1)
+        brow=empty('Sourcil'+tag,head,(x,-.250,.321))
+        cube('Ligne du sourcil',navy,(0,0,0),(.146,.034,.033),brow,(0,.11 if x<0 else -.10,0))
+    mouth=empty('ExpressionBouche',head,(0,-.237,.093))
+    ico('Bouche',belt,(0,0,0),(.071,.030,.023),mouth,2)
+    ico('Lèvre',skin,(.011,-.011,-.019),(.048,.014,.010),mouth,1)
     loft('Chapeau à bord de houle',gold,[(.428,.491,.347,0,.016),(.470,.51,.355,0,.020),(.509,.372,.315,0,.033),(.744,.26,.23,.015,.069),(.808,.161,.147,.05,.071)],head,11)
     loft('Galon du ciré',shade,[(.505,.377,.32,0,.033),(.550,.359,.301,0,.037)],head,11)
     ico('Cocarde',em,(.31,-.18,.52),(.086,.042,.085),head,2)
@@ -153,13 +181,13 @@ def village():
         return hill+.14*sin(x*.59+y*.36)+.077*cos(y*1.10-x*.42)-.045
     for side in ['est','ouest']:
         v=[];fs=[];mi=[];mats=turf+sand+bank
-        ys=[-12+i*.58 for i in range(49)]; n=36
+        ys=[-19+i*.58 for i in range(63)]; n=36
         for j,y in enumerate(ys):
             for i in range(n):
                 xx=(i/(n-1))
                 if side=='est':x=shoreline(y)-.45+xx*(15.0-shoreline(y))
                 else:x=-21+xx*(shoreline(y)+15.6)
-                xd=x+(0 if i in (0,n-1) else R.uniform(-.13,.13));yd=y+(0 if j%48==0 else R.uniform(-.13,.13))
+                xd=x+(0 if i in (0,n-1) else R.uniform(-.13,.13));yd=y+(0 if j%(len(ys)-1)==0 else R.uniform(-.13,.13))
                 z=elevation(xd,yd) if side=='est' else .45+max(0,(-xd-8))*.21+.21*sin(yd*.41+xd)-max(0,xd+10)*.39
                 v.append((xd,yd,z))
         for j in range(len(ys)-1):
@@ -216,10 +244,12 @@ def village():
             cube('Cheminée',bank[1],(w*.29,d*.16,gable-.077),(.257,.28,.67),B)
             cube('Cheminée couronne',bank[3],(w*.29,d*.16,gable+.29),(.34,.34,.12),B)
         return B
-    house(-1.35,3.7,1.72,1.78,1.40,0,-.12)
-    house(.72,5.58,1.78,1.68,1.31,1,.08)
-    house(2.84,3.66,1.42,1.52,1.16,2,.17)
-    house(4.15,6.65,1.55,1.49,1.16,0,.12)
+    house(-1.42,3.70,1.47,1.61,1.27,0,-.12)
+    house(.42,5.48,1.52,1.53,1.26,1,.08)
+    house(2.14,3.60,1.30,1.49,1.11,2,.13)
+    house(1.86,6.42,1.27,1.34,1.22,0,.10)
+    house(-1.91,6.36,1.20,1.38,1.08,2,-.12)
+    house(-.57,8.01,1.30,1.30,1.18,1,.12)
     def rock(x,y,sc,z=None):
         o=ico('Galets stratifiés',R.choice(bank),(x,y,elevation(x,y) if z is None else z),(sc,sc*R.uniform(.53,.83),sc*R.uniform(.36,.61)),world,1)
         o.rotation_euler.z=R.uniform(0,pi)
@@ -237,7 +267,7 @@ def village():
             rod('Branche oblique',bark,(dx*.58,dy*.58,.75),(vx,vy,1.24),.060,.038,T)
             lob=ico('Aiguilles en coussin',plants[(i+kind)%len(plants)],(vx,vy,1.36),(.59,.53,.42),T,2);lob.rotation_euler.z=a
         ico('Coeur du parasol',plants[(kind+1)%len(plants)],(dx,dy,1.65),(.67,.62,.56),T,2)
-    for x,y,h in [(4.1,-4,.95),(5.2,-3.3,1.3),(3.8,-1.7,.73),(5.6,-.4,1.1),(5.55,2.1,1.34),(6.1,4.2,1.38),(3.5,7.2,1.22),(.7,7.5,1.05),(-1.6,6.42,.9),(-2.6,5.6,1.1),(-2.5,1.5,.71),(-2.45,-3.7,.65),(2.7,-4.8,.72),(5.74,-5.7,1.1)]:
+    for x,y,h in [(4.1,-4,.95),(5.2,-3.3,1.3),(3.8,-1.7,.73),(5.6,-.4,1.1),(5.55,2.1,1.34),(6.1,4.2,1.38),(3.5,7.2,1.22),(-.2,9.95,1.05),(-2.50,7.97,.78),(-2.6,5.6,1.1),(-2.5,1.5,.71),(-2.45,-3.7,.65),(2.7,-4.8,.72),(5.74,-5.7,1.1)]:
         tree(x,y,h,kind=R.randrange(4))
     for i in range(25):
         x=R.uniform(-15,-8.7);y=R.uniform(-9,15)
@@ -261,6 +291,15 @@ def village():
         loft('Tonnelet à saumure',wood,[(z,.15,.15,x,y),(z+.18,.196,.196,x,y),(z+.36,.157,.157,x,y)],world,9)
         for se in [z+.071,z+.291]:
             loft('Cerceau',dark,[(se,.177,.177,x,y),(se+.021,.178,.178,x,y)],world,9)
+    for x,y in [(-2.10,1.83),(.97,2.24)]:
+        z=elevation(x,y)
+        cube('Table de marché',wood,(x,y,z+.45),(.58,.42,.09),world)
+        for sx in [-1,1]:
+            for sy in [-1,1]:
+                cube('Pied table',bark,(x+sx*.215,y+sy*.154,z+.23),(.063,.061,.48),world)
+        for j in range(4):
+            q=ico('Galette de sel',flora[(j+1)%4],(x+(j-1.5)*.107,y+(j%2)*.08,z+.525),(.066,.077,.046),world,1)
+            q.rotation_euler.z=j
     for x,y in [(-1.0,1.9),(1.8,1.15),(-4.8,2.85),(4.35,2.93)]:
         z=elevation(x,y) if x>-3.5 else -.21
         rod('Potence',dark,(x,y,z),(x,y,z+1.11),.041,.037,world,6)
@@ -278,4 +317,30 @@ def village():
         if len(objs)>1:bpy.ops.object.join()
         objs[0].name='Décor '+n
     export('village')
-if __name__=='__main__': hero();monster();village()
+def resident():
+    reset();root=empty('Habitante');torso=empty('Corsage',root,(0,0,.78));face=empty('Visage',torso,(0,0,.58))
+    skirt=mat('Jupe terre de garance','a95062');sage=mat('Pèlerine écume','89bda6')
+    linen=mat('Tablier avoine','f2d89e');skin=mat('Peau pêche','d39d7f');wood=mat('Osier miel','a77552')
+    plum=mat('Souliers prune','514057');ink=mat('Yeux cassis','42314a');hair=mat('Cheveux noisette','704953')
+    loft('Jupe à pans',skirt,[(-.33,.33,.23,0,0),(-.21,.303,.21,0,0),(.13,.21,.17,0,0),(.34,.295,.20,0,0),(.47,.22,.17,0,0)],torso)
+    loft('Foulard',sage,[(.29,.285,.214,0,0),(.405,.267,.177,0,0),(.47,.21,.154,0,0)],torso)
+    plate('Tablier',linen,[(-.12,-.169,.21),(.12,-.169,.21),(.204,-.243,-.225),(-.19,-.243,-.225)],.035,torso)
+    ico('Peau',skin,(0,0,.085),(.222,.189,.253),face,2)
+    ico('Chevelure',hair,(0,.036,.189),(.245,.211,.174),face,2)
+    ico('Chignon',hair,(0,.116,.297),(.126,.106,.125),face,2)
+    for side,tag in [(-1,'G'),(1,'D')]:
+        ico('Yeux',ink,(side*.082,-.176,.10),(.036,.024,.028),face,1)
+        ico('Joue',skin,(side*.167,-.121,.048),(.086,.045,.080),face)
+        arm=empty('Manche'+tag,torso,(side*.254,0,.31))
+        rod('Manche roulée',sage,(0,0,0),(side*.067,-.033,-.224),.090,.070,arm)
+        fore=empty('Main'+tag,arm,(side*.067,-.033,-.224))
+        rod('Avant-bras peau',skin,(0,0,0),(0,-.023,-.163),.060,.047,fore)
+        ico('Paume',skin,(0,-.022,-.171),(.063,.052,.075),fore,1)
+        leg=empty('Pied'+tag,root,(side*.112,.0,.46))
+        rod('Bas de laine',plum,(0,0,0),(0,-.004,-.36),.084,.055,leg)
+        ico('Sabot',wood,(0,-.062,-.397),(.089,.146,.069),leg,2)
+    bucket=empty('Cabas',torso,(.02,-.324,-.08))
+    loft('Panier tressé',wood,[(-.19,.137,.103,0,0),(-.03,.18,.135,0,0),(.038,.186,.136,0,0)],bucket,9)
+    for i in range(3):ico('Pomme saline',sage,((i-1)*.087,-.015,.046),(.054,.052,.063),bucket,1)
+    export('habitante')
+if __name__=='__main__': hero();monster();village();resident()

@@ -3,4 +3,4 @@ WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by 
      at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
 OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
 
-BENCH 300 images; 20 dans le cadre; moyenne=34.85 ms; médiane=32.78 ms; p95=43.05 ms
+BENCH 300 images; 20 dans le cadre; moyenne=37.01 ms; médiane=36.13 ms; p95=43.55 ms

@@ -9,7 +9,7 @@
     },
     "state": {
       "cleared": 0,
-      "distance": 1.44611543416977,
+      "distance": 1.2556056715548,
       "hits": 1,
       "hp": 5,
       "running": true
@@ -27,7 +27,7 @@
     },
     "state": {
       "cleared": 0,
-      "distance": 1.57735956087708,
+      "distance": 1.11381813138723,
       "hits": 1,
       "hp": 5,
       "running": true
@@ -45,7 +45,7 @@
     },
     "state": {
       "cleared": 0,
-      "distance": 1.24997593741864,
+      "distance": 1.08884100429714,
       "hits": 1,
       "hp": 5,
       "running": true

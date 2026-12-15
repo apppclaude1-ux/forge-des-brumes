@@ -1,13 +1,23 @@
 extends Node3D
 const HERO = preload("res://art/vigie.glb")
 const ENEMY = preload("res://art/rochepince.glb")
+const RESIDENT = preload("res://art/habitante.glb")
 const WORLD = preload("res://art/village.glb")
 const HUD = preload("res://scenes/commandes.gd")
 const WATER = preload("res://scenes/eau.gdshader")
 const DUR := .43
 const HIT_AT := .15
 const MAX_HP := 5
-const SEA := Vector3(-3.2,0,0)
+const BODY_GAP := 1.35
+const SCREEN_GAP_X := .97
+const CAMERA_X := 2.15
+const CAMERA_H := 15.9
+const ROOFS := [
+    [-1.42,3.70,1.47,1.61,1.27,-.12], [.42,5.48,1.52,1.53,1.26,.08],
+    [2.14,3.60,1.30,1.49,1.11,.13], [1.86,6.42,1.27,1.34,1.22,.10],
+    [-1.91,6.36,1.20,1.38,1.08,-.12], [-.57,8.01,1.30,1.30,1.18,.12]
+]
+var roof_points: Array[Vector3]=[]
 var actor: Node3D
 var joints := {}
 var camera: Camera3D
@@ -48,6 +58,15 @@ var end_time := 0.0
 var flash_material: StandardMaterial3D
 var web_audit := false
 var web_next := .0
+var residents: Array[Dictionary] = []
+var cape_mesh: MeshInstance3D
+var phase_idle := 0.0
+var min_gap := 99.0
+var sampled_gaps := 0
+var max_npcs_walked := 0
+var roof_all_frames := true
+var roof_frames := 0
+var bounce_cut := 0.0
 
 func _ready() -> void:
     rng.seed = 9486
@@ -60,12 +79,17 @@ func _ready() -> void:
     add_child(WORLD.instantiate())
     create_lighting()
     create_water()
+    collect_roof_points()
     flash_material=flat(Color(1.0,.76,.53,.43),.16,true)
     actor = HERO.instantiate()
     add_child(actor)
     actor.position = Vector3(.22,elevation(.22,1.72),1.72)
-    for name in ["Corps","Tete","Cape","BrasG","BrasD","AvantG","AvantD","JambeG","JambeD","TibiaG","TibiaD"]:
+    for name in ["Corps","Tete","Cape","BrasG","BrasD","AvantG","AvantD","JambeG","JambeD","TibiaG","TibiaD","OeilG","OeilD","SourcilG","SourcilD","ExpressionBouche"]:
         joints[name] = actor.find_child(name,true,false)
+    cape_mesh=actor.find_child("Tissu",true,false) as MeshInstance3D
+    add_resident(Vector3(-2.04,0,-1.89),Vector3(-1.18,0,-2.36),0)
+    add_resident(Vector3(.29,0,-3.04),Vector3(-.69,0,-3.33),1)
+    add_resident(Vector3(1.37,0,-2.24),Vector3(1.71,0,-3.14),2)
     var layer := CanvasLayer.new()
     add_child(layer)
     hud = HUD.new()
@@ -74,20 +98,20 @@ func _ready() -> void:
     hud.swing.connect(attack)
     camera = Camera3D.new()
     camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-    camera.size = 14.15
+    camera.size = CAMERA_H
     camera.keep_aspect = Camera3D.KEEP_HEIGHT
     camera.current = true
     camera.far = 85.0
     add_child(camera)
-    camera_base = Vector3(-.84,.22,-.94)
+    camera_base = Vector3(.10,.24,-2.50)
     move_camera(1.0)
     if test_mode == "bench":
         for i in range(20):
             create_mob(Vector3(-2.08+(i%5)*1.03,0,-2.1+floorf(float(i)/5.0)*1.28),i)
         hud.hint = "Charge : 20 Rochepinces animés"
     else:
-        create_mob(Vector3(-1.43,0,.37),0)
-        create_mob(Vector3(1.48,0,-1.73),1)
+        create_mob(Vector3(-1.55,0,.27),0)
+        create_mob(Vector3(1.60,0,-1.34),1)
     if test_mode in ["proof","movie","test"]:
         call_deferred("scripted_walk")
 func elevation(x: float, z: float) -> float:
@@ -158,8 +182,8 @@ func walk(vec: Vector2,dt: float) -> void:
     if v.length() <= .08:
         moving = move_toward(moving,0.0,dt*9.0)
         return
-    var right := Vector3(.94,0,-.34)
-    var south := Vector3(.34,0,.94)
+    var right := camera_right()
+    var south := Vector3(-right.z,0,right.x)
     var dir := (v.x*right+v.y*south).normalized()
     if atk < 0:
         aim_dir = dir
@@ -182,7 +206,7 @@ func attack() -> void:
     if atk >= 0.0: return
     atk = 0.0
     hit_committed = false
-    var close := 1.85
+    var close := 2.22
     for m in mobs:
         if m.hp<=0: continue
         var distance: float = actor.position.distance_to(m.n.position)
@@ -198,7 +222,7 @@ func strike() -> void:
         if m.hp<=0: continue
         var delta: Vector3=m.n.position-actor.position
         var r:=Vector2(delta.x,delta.z).length()
-        if r>1.63 or (r>.66 and aim_dir.dot(delta.normalized())<.18): continue
+        if r>2.05 or (r>.66 and aim_dir.dot(delta.normalized())<.18): continue
         m.hp-=1
         attack_count+=1
         m.hurt=.31
@@ -334,7 +358,7 @@ func update_mob(m: Dictionary,dt: float) -> void:
     elif m.mode==2:
         n.position+=m.aim*dt*2.7
         gait_now=1.0
-        if r<.86: hit_actor(m)
+        if r<1.62: hit_actor(m)
         if m.time<=0:
             m.mode=3
             m.time=.44
@@ -343,14 +367,16 @@ func update_mob(m: Dictionary,dt: float) -> void:
         var dir:=Vector3(d.x,0,d.z).normalized()
         if r<4.2 and clock>.98:
             n.rotation.y=lerp_angle(n.rotation.y,atan2(dir.x,dir.z),dt*8)
-            if r<1.25 and clock>1.32:
+            if r<1.69 and clock>1.32:
                 m.mode=1
                 m.time=.68
                 m.aim=dir
                 warn(m)
-            elif r>1.17:
+            elif r>1.60:
                 n.position+=dir*dt*1.36
                 gait_now=1.0
+    if test_mode!="bench":
+        separate_enemy(m)
     n.position.y=elevation(n.position.x,n.position.z)
     var pulse:= sin(clock*14+m.phase)*gait_now
     for i in range(3):
@@ -363,29 +389,112 @@ func update_mob(m: Dictionary,dt: float) -> void:
     part.PinceD.rotation.y=-.44 if m.mode==1 else .27 if m.mode==2 else .0
     part.PinceG.rotation.y=.35 if m.mode==1 else -.23 if m.mode==2 else .0
     part.Carapace.scale=Vector3.ONE*(1.0+m.hurt*.46)
+func add_resident(home: Vector3,end: Vector3,i: int) -> void:
+    var node := RESIDENT.instantiate() as Node3D
+    add_child(node)
+    node.scale=Vector3.ONE*(.73+.065*i)
+    var parts := {}
+    for key in ["Corsage","Visage","MancheG","MancheD","MainG","MainD","PiedG","PiedD","Cabas"]:
+        parts[key]=node.find_child(key,true,false)
+    residents.append({"n":node,"parts":parts,"home":home,"end":end,"phase":float(i)*.97,"path":i,"traveled":0.0})
+func update_residents(dt: float) -> void:
+    var active := 0
+    for v in residents:
+        var n: Node3D=v.n
+        var p: Dictionary=v.parts
+        var rate := .78+float(v.path)*.12
+        var phase: float=clock*rate+v.phase
+        var t := .5+.5*sin(phase)
+        var dest: Vector3=v.home.lerp(v.end,smoothstep(.15,.83,t))
+        dest.y=elevation(dest.x,dest.z)
+        var direction := dest-n.position
+        var moving_now:=absf(cos(phase)) if t>.15 and t<.83 else .0
+        if clock>.08:
+            v.traveled+=direction.length()
+            if v.traveled>.25:active+=1
+        n.position=dest
+        if moving_now>.10:
+            n.rotation.y=lerp_angle(n.rotation.y,atan2(direction.x,direction.z),dt*8)
+        elif v.path!=1:
+            n.rotation.y=lerp_angle(n.rotation.y,.22 if v.path==0 else -.40,dt*4)
+        var gait_now:=sin(clock*10.4+v.phase)*moving_now
+        var work_now:=sin(clock*5.7+v.phase)*(1-moving_now)
+        p.Corsage.position.y=.78+absf(gait_now)*.04
+        p.Corsage.rotation.x=.07*sin(clock*2.7+v.phase)+maxf(0,work_now)*.18
+        p.Visage.rotation.z=work_now*.11
+        p.PiedG.rotation.x=gait_now*.68
+        p.PiedD.rotation.x=-gait_now*.68
+        p.MancheG.rotation.x=-.44-gait_now*.18-work_now*.27
+        p.MancheD.rotation.x=-.53+gait_now*.16+work_now*.31
+        p.MainG.rotation.x=-.37+work_now*.11
+        p.MainD.rotation.x=-.43-work_now*.23
+        p.Cabas.rotation.z=gait_now*.15+work_now*.11
+    max_npcs_walked=maxi(max_npcs_walked,active)
+func camera_right() -> Vector3:
+    return Vector3(13.45,0,-CAMERA_X).normalized()
+func separate_enemy(m: Dictionary) -> void:
+    var n: Node3D=m.n
+    var g := (n.position-actor.position)*Vector3(1,0,1)
+    var right := camera_right()
+    var sign_side := signf(g.dot(right))
+    if absf(g.dot(right))<.035:
+        sign_side=1.0 if m.phase>0.1 else -1.0
+    if g.length()<BODY_GAP:
+        g=(g.normalized() if g.length()>.015 else right*sign_side)*BODY_GAP
+    var floor_depth := absf(g.dot(Vector3(-right.z,0,right.x)))
+    if g.length()<2.3 and floor_depth<1.71 and absf(g.dot(right))<SCREEN_GAP_X:
+        g+=right*(SCREEN_GAP_X*sign_side-g.dot(right))
+    n.position.x=actor.position.x+g.x
+    n.position.z=actor.position.z+g.z
+    if g.length()<2.30:
+        min_gap=minf(min_gap,g.length())
+        sampled_gaps+=1
 func animate_actor(dt: float) -> void:
-    if moving>.03: gait+=dt*12.2
+    if moving>.03:
+        gait+=dt*(10.3+moving*3.1)
+    phase_idle+=dt
     var w:=sin(gait)*moving
-    var bob:=absf(w)*.075+sin(clock*3.2)*.018
-    var swing:=0.0
+    var support:=cos(gait)*moving
+    var bob:=absf(w)*.091+sin(clock*3.2)*.020
+    var wind_up:=0.0
+    var follow:=0.0
+    var recover:=0.0
     if atk>=0:
         var t:=clampf(atk/DUR,0.0,1.0)
-        swing=lerpf(-1.3,2.05,smoothstep(.0,.54,t))*(1-smoothstep(.55,1.0,t))
-    actor.rotation.y=lerp_angle(actor.rotation.y,facing,minf(1,dt*22.0))
-    joints.Corps.position.y=1.08+bob
-    joints.Corps.rotation=Vector3(w*.055-hurt*.75, -swing*.32, w*.065+hurt*.35)
-    joints.Tete.rotation=Vector3(-w*.035,.07*cos(clock),-w*.04)
-    joints.Cape.rotation=Vector3(.22*moving+.10*sin(gait*.56),0,.085*cos(clock*3.0)-swing*.18)
-    joints.BrasG.rotation.x=-w*.49+swing*.27
-    joints.BrasD.rotation.x=w*.49-swing*.81
-    joints.BrasD.rotation.z=-swing*.78
-    joints.AvantD.rotation.x=.22+swing*.29
-    joints.AvantG.rotation.x=.16+maxf(0,w)*.28
+        wind_up=smoothstep(0,.27,t)*(1-smoothstep(.28,.47,t))
+        follow=smoothstep(.25,.57,t)*(1-smoothstep(.63,1.0,t))
+        recover=clampf(wind_up+follow,0,1)
+    var torque:=follow*1.52-wind_up*.84
+    actor.rotation.y=lerp_angle(actor.rotation.y,facing,minf(1,dt*19.0))
+    joints.Corps.position=Vector3(support*.069,1.08+bob-recover*.095,-follow*.116)
+    joints.Corps.rotation=Vector3(w*.064-hurt*.84+wind_up*.19-follow*.31,-torque*.42+support*.15,w*.106+hurt*.35+follow*.18)
+    var glance:=sin(clock*.79)*.11*(1-moving)*(1-recover)
+    joints.Tete.rotation=Vector3(-w*.058+wind_up*.12-follow*.21,glance+torque*.24,-support*.07)
+    joints.Cape.rotation=Vector3(.19*moving+.105*sin(gait*.56),0,.085*cos(clock*3.0)-torque*.21)
+    if is_instance_valid(cape_mesh) and cape_mesh.get_blend_shape_count()>=2:
+        cape_mesh.set_blend_shape_value(0,clampf(.20+.20*sin(clock*4.4)+moving*.27+follow*.36,0,1))
+        cape_mesh.set_blend_shape_value(1,clampf(.22*cos(clock*2.8)+torque*.32+support*.20,-.77,.85))
+    joints.BrasG.rotation=Vector3(-w*.56+wind_up*.49-follow*.59,follow*.34,.13+recover*.45)
+    joints.BrasD.rotation=Vector3(w*.54+wind_up*.99-follow*1.57,-wind_up*.91+follow*.74,-wind_up*.29+follow*.79)
+    joints.AvantD.rotation=Vector3(.27-wind_up*1.29+follow*.48,wind_up*.23,-follow*.23)
+    joints.AvantG.rotation=Vector3(.21+maxf(0,w)*.37+recover*.81,0,.19+wind_up*.30)
     for i in range(2):
         var tag: String=["G","D"][i]
         var phase:=w*(-1 if i==0 else 1)
-        joints["Jambe"+tag].rotation.x=phase*.64
-        joints["Tibia"+tag].rotation.x=maxf(0,-phase)*.71
+        var lift:=support*(-1 if i==0 else 1)
+        joints["Jambe"+tag].rotation=Vector3(phase*.75+follow*.10,phase*.075,lift*.080)
+        joints["Tibia"+tag].rotation=Vector3(maxf(0,-phase)*.93+maxf(0,lift)*.16+wind_up*.17,0,lift*.032)
+    var blink_time:=fmod(clock+1.03,4.2)
+    var blink:=sin(blink_time/.18*PI) if blink_time<.18 else .0
+    var eyes:=maxf(.14,1.0-blink*.91-hurt*.78-wind_up*.27)
+    for tag in ["G","D"]:
+        joints["Oeil"+tag].scale.y=eyes
+        var side: float=-1.0 if tag=="G" else 1.0
+        joints["Sourcil"+tag].rotation.z=side*(wind_up*.44+hurt*.59)-support*.17
+        joints["Sourcil"+tag].position.y=.321+follow*.029+(1-moving)*.010*sin(clock*2+side)
+    var relieved:=1.0 if killed==2 else .0
+    joints.ExpressionBouche.scale=Vector3(1.0+relieved*.33,.74+follow*1.65+hurt*2.10+relieved*.14,1.0)
+    joints.ExpressionBouche.rotation.z=relieved*.09
 func update_effects(dt: float) -> void:
     for i in range(effects.size()-1,-1,-1):
         var f:=effects[i]
@@ -411,13 +520,35 @@ func update_effects(dt: float) -> void:
             f.n.position+=f.v*dt
             f.n.rotation+=Vector3(3.1,8.0,4.0)*dt
             f.n.scale=Vector3.ONE*maxf(.14,t)
+func collect_roof_points() -> void:
+    for spec in ROOFS:
+        var x: float=spec[0]
+        var z: float=-spec[1]
+        var width: float=spec[2]
+        var depth: float=spec[3]
+        var height: float=spec[4]
+        var rotation_y: float=spec[5]
+        for end in [-1,1]:
+            for side in [-1,0,1]:
+                var lx: float=side*width*.64
+                var lz: float=end*depth*.69
+                var y: float=elevation(x,z)+height*(.96 if side!=0 else 1.0)+(.65*width+.07 if side==0 else .03)
+                roof_points.append(Vector3(x+lx*cos(rotation_y)+lz*sin(rotation_y),y,z-lx*sin(rotation_y)+lz*cos(rotation_y)))
 func move_camera(dt: float) -> void:
     var q:=actor.position
-    var target:=Vector3(-.54+q.x*.19,.20,-1.66+q.z*.19)
-    camera_base=camera_base.lerp(target,minf(1,dt*3.4))
-    var shift:=Vector3(sin(clock*157)*shake*.22,cos(clock*134)*shake*.14,0)
-    camera.position=camera_base+Vector3(3.70,7.85,13.4)+shift
-    camera.look_at(camera_base+Vector3.UP*.07)
+    var aspect:=get_viewport().get_visible_rect().size.aspect()
+    camera.size=maxf(CAMERA_H,7.45/maxf(.25,aspect))
+    var target:=Vector3(.35+clampf(q.x*.083,-.18,.18),.26,-2.45+clampf(q.z*.12,-.36,.40))
+    camera_base=camera_base.lerp(target,minf(1,dt*3.2))
+    var shift:=Vector3(sin(clock*157)*shake*.13,cos(clock*134)*shake*.09,0)
+    camera.position=camera_base+Vector3(CAMERA_X,9.20,13.45)+shift
+    camera.look_at(camera_base+Vector3.UP*.09)
+    if test_mode=="proof" or test_mode=="movie":
+        var safe:=Rect2(Vector2(9,115),get_viewport().get_visible_rect().size-Vector2(18,245))
+        for anchor in roof_points:
+            if not safe.has_point(camera.unproject_position(anchor)):
+                roof_all_frames=false
+        roof_frames+=1
 func _process(delta: float) -> void:
     var dt:=minf(delta,.045)
     clock+=dt
@@ -440,6 +571,7 @@ func _process(delta: float) -> void:
             if atk>=DUR: atk=-1
         for m in mobs: update_mob(m,dt)
         animate_actor(dt)
+    update_residents(dt)
     update_effects(dt)
     move_camera(dt)
     hud.life=hearts
@@ -471,15 +603,15 @@ func snap(n: String) -> void:
 func move_toward_mob(m: Dictionary) -> void:
     var d: Vector3 = m.n.position-actor.position
     var planar:=Vector2(d.x,d.z).length()
-    if planar<1.17: return
-    var right:=Vector3(.94,0,-.34)
-    var south:=Vector3(.34,0,.94)
+    if planar<1.48: return
+    var right:=camera_right()
+    var south:=Vector3(-right.z,0,right.x)
     var v:=Vector2(d.dot(right),d.dot(south)).normalized()*35
-    await gesture(v.x,v.y,clampf((planar-1.11)/2.95,.10,.9))
+    await gesture(v.x,v.y,clampf((planar-1.40)/2.95,.10,.9))
 func scripted_walk() -> void:
     await delay(.75)
     await snap("01-village")
-    await gesture(-24,-24,.30)
+    await gesture(-24,-24,.29)
     await delay(.59)
     await snap("01b-menace")
     await delay(.37)
@@ -512,7 +644,8 @@ func scripted_walk() -> void:
         await gesture(-26,12,.49)
         await delay(1.4)
     print("PARCOURS rendu=%s coordonnées_logiques=%s distance=%.2f contacts=%d monstres=%d blessures=%d" % [get_viewport().get_texture().get_size(),get_viewport().get_visible_rect().size,motion_distance,attack_count,killed,received_count])
-    var passed: bool=motion_distance>3.0 and attack_count>=6 and killed==2
+    print("AUDIT echantillons_melee=%d distance_corps_min=%.3f habitants_deplaces=%d cadres_toits=%d sommets_toits_en_zone=%s" % [sampled_gaps,min_gap,max_npcs_walked,roof_frames,roof_all_frames])
+    var passed: bool=motion_distance>3.0 and attack_count>=6 and killed==2 and max_npcs_walked==3 and min_gap>=BODY_GAP-.002 and roof_all_frames
     if not passed: push_error("Parcours tactile incomplet")
     get_tree().quit(0 if passed else 1)
 func finish_bench() -> void:

@@ -4,11 +4,12 @@ WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by 
 OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
 
 Movie Maker mode enabled, recording movie in 390×844 @ 30 FPS...
-PARCOURS rendu=(390.0, 844.0) coordonnées_logiques=(390.0, 844.0) distance=17.33 contacts=6 monstres=2 blessures=1
+PARCOURS rendu=(390.0, 844.0) coordonnées_logiques=(390.0, 844.0) distance=18.64 contacts=6 monstres=2 blessures=2
+AUDIT echantillons_melee=261 distance_corps_min=1.350 habitants_deplaces=3 cadres_toits=490 sommets_toits_en_zone=true
 --------------------------------------------------------------------------------
 Done recording movie at path: gameplay-source.avi
-440 frames at 30 FPS (movie length: 00:00:14:20), recorded in 00:00:13 (107% of real-time speed).
-CPU render time: 8.28 seconds (average: 18.82 ms/frame)
-GPU render time: 9.39 seconds (average: 21.35 ms/frame)
-Encoding time: 1.96 seconds (average: 4.46 ms/frame)
+489 frames at 30 FPS (movie length: 00:00:16:09), recorded in 00:00:17 (94% of real-time speed).
+CPU render time: 10.12 seconds (average: 20.70 ms/frame)
+GPU render time: 11.99 seconds (average: 24.52 ms/frame)
+Encoding time: 2.07 seconds (average: 4.24 ms/frame)
 --------------------------------------------------------------------------------

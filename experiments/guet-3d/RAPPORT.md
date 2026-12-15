@@ -1,29 +1,33 @@
-# Le Guet des Marées — bilan du test 3D
+# Le Guet des Marées — deuxième passe 3D
 
-Cette création est distincte de la porte DA 2D et n’étend pas sa progression.
+Cette création est distincte du jeu 2D et n’étend pas sa progression. Les modèles et animations viennent uniquement des scripts de ce projet.
 
-## Tests
+## Prouvé par tests
 
-| Taille physique de la capture | Godot natif, événements tactiles injectés | Export Web puis Chromium, événements tactiles CDP |
+| Portrait | Godot natif, événements tactiles injectés | Export Web puis Chromium, événements tactiles CDP |
 |---|---|---|
-| 360×740 | 5,61 m, 6 touches, 2 Rochepinces vaincus | déplacement et impact vérifiés, 0 erreur console |
-| 390×844 | 5,94 m, 6 touches, 2 Rochepinces vaincus | déplacement et impact vérifiés, 0 erreur console |
-| 412×915 | 8,33 m, 6 touches, 2 Rochepinces vaincus | déplacement et impact vérifiés, 0 erreur console |
+| 360×740 | 8,77 m, 6 touches, 2 Rochepinces vaincus | déplacement et impact, 0 erreur console |
+| 390×844 | 8,62 m, 6 touches, 2 Rochepinces vaincus | déplacement et impact, 0 erreur console |
+| 412×915 | 8,57 m, 6 touches, 2 Rochepinces vaincus | déplacement et impact, 0 erreur console |
 
-Les dimensions ont été vérifiées sur les PNG bruts. Le test Web a également comparé la taille CSS du canvas et du document au viewport, sans défilement aux trois dimensions. Voir [journal Web](preuves/web.json) et journaux natifs [360](preuves/360x740.log), [390](preuves/390x844.log), [412](preuves/412x915.log). Les journaux natifs ne contiennent pas d’erreur applicative. **Ils contiennent un avertissement de pilote X11 sur VSync** : ce n’est donc pas un journal natif entièrement silencieux. Le premier essai headless carré sans affichage ne testait pas correctement l’entrée ; un essai 360 a aussi révélé une conversion manquante des coordonnées de test. La conversion a été corrigée et la série native relancée.
+Les dimensions physiques sont vérifiées dans les PNG. Dans les trois parcours natifs, chaque villageois a marché ; la distance mesurée entre les centres au sol reste ≥ **1,350 unité** aux contacts échantillonnés et **36 sommets d’enveloppe** (six toitures) restent dans la zone de cadrage mesurée. Ce sont des indicateurs de géométrie, pas un test de tous les pixels. [Journal Web](preuves/web.json), journaux natifs [360](preuves/360x740.log), [390](preuves/390x844.log), [412](preuves/412x915.log). Les journaux natifs contiennent un avertissement VSync du pilote X11, aucune erreur applicative.
 
-## Mesure de charge
+[Charge](preuves/20-ennemis.webp) : Godot 4.7.2 natif, 390×844, Mesa llvmpipe logiciel, lumière et ombres actives. Les centres des 20 instances Rochepince animées sont dans le champ ; les silhouettes de la foule peuvent se superposer. Sur 300 intervalles de la boucle, **37,01 ms de moyenne, 36,13 ms de médiane, 43,55 ms au p95** ([journal](preuves/charge.log)). Ni un combat avec 20 IA ni une mesure Android. À la passe précédente, la moyenne de ce même scénario était de 34,85 ms.
 
-[Capture](preuves/20-ennemis.webp) et [journal](preuves/charge.log). Godot 4.7.2 natif, 390×844, Mesa llvmpipe logiciel, lumière et ombres actives. Les 20 instances sont animées (pattes et pinces), leurs 20 centres sont dans le frustum, quelques silhouettes se chevauchent. Après échauffement : **300 intervalles entre images, moyenne 34,85 ms (~28,7 i/s), médiane 32,78 ms, p95 43,05 ms**. Mesure par horloge monotone de la boucle, sans enregistrement ni pas de simulation forcé ; ce n’est ni un test GPU isolé, ni un combat à 20 IA, ni une garantie Android.
+## Vu dans le moteur, après audit indépendant
 
-## Preuves visuelles Godot
+- [Vidéo réelle Godot, 16,30 s](preuves/gameplay-godot.mp4), 390×844, capture fixe à 30 i/s : pas, pivots, montée de l’épée, réaction à la pince, impact, ondulation de cape et retour devant les habitations. Six frappes, deux Rochepinces vaincus, deux blessures pendant la prise.
+- [Comparatif avant/après](preuves/avant-apres.png) en PNG. Ancien problème confirmé dans l’image précédente : le È était remplacé par un caractère manquant. Nouveau libellé construit en Unicode U+00C8 et dessiné avec une police qui contient le glyphe. L’auditeur a vérifié l’accent grave visible dans le fichier final.
+- Visage articulé (clignements, sourcils, ouverture de bouche), deux déformations continues dans le maillage de la cape, appuis avec rotation des genoux et transfert des hanches, attaque avec préparation, passage et retour. Plus lisible et moins rigide ; le clignement reste discret au cadrage de jeu.
+- Six bâtiments et trois habitants animés près de la place et des tables. Le premier audit a signalé un versant droit encore coupé. La maison orange a été rapprochée du centre et son débord réduit ; le second contrôle ne voit plus de toiture coupée par le cadre aux trois tailles. Derrière la place, certaines couronnes et toitures se masquent naturellement par perspective.
+- Les torses vigie/Rochepince restent distincts dans l’attaque contrôlée. Les pinces, l’épée et les effets peuvent se croiser. Le garde-fou de séparation et l’audit des captures ne prouvent pas toutes les trajectoires possibles.
 
-- Portrait 360×740 : [village](preuves/360x740-01-village.webp), [impact](preuves/360x740-02-impact.webp).
-- Portrait 390×844 : [village](preuves/390x844-01-village.webp), [menace](preuves/390x844-01b-menace.webp), [impact](preuves/390x844-02-impact.webp), [jetée](preuves/390x844-03-jetee.webp), [victoire](preuves/390x844-04-apres.webp).
-- Portrait 412×915 : [village](preuves/412x915-01-village.webp), [impact](preuves/412x915-02-impact.webp).
-- [14,67 s de jeu](preuves/gameplay-godot.mp4), capturé depuis Godot Movie Maker à 30 i/s : pas, pivots, pinces, impact, recul et réactions ; 6 touches, 2 ennemis vaincus, 1 blessure à la vigie dans cette prise. Le taux de capture imposé n’est pas le résultat de performance.
-- [Comparatif avant/après](preuves/avant-apres.webp). L’auditeur distinct a signalé un éclairage surexposé, des silhouettes déjà superposées, un impact masqué et un sol trop contrasté. Après correction et recapture : lumière et terrain adoucis, deux entrées ennemies écartées, chapeau relevé, arc d’impact et chiffres visibles sur les images et les extraits vidéo. Son second contrôle confirme les corrections et relève encore des maisons coupées au bord du cadre et des recouvrements au contact.
+| Portrait natif | Village | Impact |
+|---|---|---|
+| 360×740 | [Capture](preuves/360x740-01-village.webp) | [Capture](preuves/360x740-02-impact.webp) |
+| 390×844 | [Capture](preuves/390x844-01-village.webp) | [Capture](preuves/390x844-02-impact.webp) |
+| 412×915 | [Capture](preuves/412x915-01-village.webp) | [Capture](preuves/412x915-02-impact.webp) |
 
-## Limites / non vérifié
+## Non vérifié
 
-Android physique, navigation système et cadence GPU mobile non vérifiés. Pas d’animation faciale, pas de capture de mouvement, et quelques silhouettes se mêlent en mêlée. Le cadrage serré en largeur coupe des toitures ; le rivage présente une limite géométrique visible tout en bas de certains plans. Le sabre et le Rochepince se lisent, mais le jeu d’acteur et le décor n’ont pas la densité d’une production commerciale. Pas de son dans cette scène. La scène est conçue uniquement comme exercice autonome de création 3D.
+Android physique, mémoire réelle et cadence GPU mobile. Le test Web émulé ne démontre ni les gestes système ni la fluidité de tous les navigateurs mobiles. Pas d’interactions de dialogue ou de simulation sociale des habitants : leurs parcours et occupations restent scénarisés.

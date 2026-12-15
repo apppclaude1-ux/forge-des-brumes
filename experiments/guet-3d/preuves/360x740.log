@@ -3,4 +3,5 @@ WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by 
      at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
 OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
 
-PARCOURS rendu=(317.0, 649.0) coordonnées_logiques=(410.0, 844.0) distance=5.61 contacts=6 monstres=2 blessures=2
+PARCOURS rendu=(317.0, 649.0) coordonnées_logiques=(410.0, 844.0) distance=8.77 contacts=6 monstres=2 blessures=2
+AUDIT echantillons_melee=323 distance_corps_min=1.350 habitants_deplaces=3 cadres_toits=340 sommets_toits_en_zone=true
