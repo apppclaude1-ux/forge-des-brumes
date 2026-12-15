@@ -1,0 +1,29 @@
+[
+  {
+    "portrait": [
+      360,
+      740
+    ],
+    "consoleErrors": 0
+  },
+  {
+    "scenario": "20 ennemis animés (charge de rendu)",
+    "mean": 17.128333333333334,
+    "p95": 16.799999999999272,
+    "n": 180
+  },
+  {
+    "portrait": [
+      390,
+      844
+    ],
+    "consoleErrors": 0
+  },
+  {
+    "portrait": [
+      412,
+      915
+    ],
+    "consoleErrors": 0
+  }
+]

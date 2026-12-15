@@ -1,0 +1,11 @@
+✔ jour sans limite et construction locale (3.350578ms)
+✔ trois nuits, revenus et restauration (13.389325ms)
+✔ défaite sans défense (1.363166ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 76.637336
