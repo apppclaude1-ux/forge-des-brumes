@@ -1,0 +1,23 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK joystick tactile
+OK frappe déclenchée par le second doigt pendant la course
+OK Rochepince, écaille ramassée
+OK trajet vers l’arbre
+OK 2 bois par l’arbre, collecte tactile
+OK 2 minerais par le filon, ressources distinctes
+TRACÉ (1.68, 0.22) : [(-10, 2), (-9, 2), (-8, 2), (-7, 2), (-6, 2), (-5, 2), (-4, 2), (-3, 2), (-2, 2), (-1, 2), (0, 2), (1, 2), (2, 2), (3, 2), (4, 2), (5, 2), (6, 2), (7, 1)]
+forge arrivée (1.702875, 0.233387) → 1.19968581199646
+OK ouverture forge à portée
+OK recette : 2 bois, 2 minerais, 1 écaille, dépensés une fois
+TRACÉ (0.72, -4.08) : [(7, 1), (7, 0), (6, -1), (6, -2), (6, -3), (6, -4), (6, -5), (6, -6), (7, -7), (7, -8), (7, -9), (7, -10), (7, -11), (7, -12), (7, -13), (6, -14), (5, -15), (4, -16), (3, -17)]
+OK télégraphe du gardien rencontré
+OK gardien vaincu, écran de victoire
+SIMULATION totale : 869 pas, 14.4833333333333 s (différent d’une partie humaine) ; { "x": 0.31228202581406, "y": -3.78170418739319, "bois": 0, "minerai": 0, "ecailles": 0, "forge": true, "victoire": true, "bouge": true, "vies": 4, "menu": "Encore", "ennemis": [{ "x": 0.80658292770386, "y": 2.21970057487488, "hp": 0, "grand": false, "charge": 0.17333333333333 }, { "x": 0.29016649723053, "y": -2.83302235603333, "hp": 0, "grand": true, "charge": -0.01333333333333 }], "clock": 14.4833333333336, "atk": 0.21666666666667, "dash": 0.0, "ui": [390.0, 844.0], "charge": 0, "charge_visible": 0, "forge_pos": [2.61999988555908, -0.54000002145767], "ressources": [[2.25, 2.75], [-2.86999988555908, 0.05000000074506]] }
+OK rechargement de scène, sauvegarde v1 persistante
+OK fichier ConfigFile, format v1 sur disque
+OK le bouton Rejouer demande confirmation sans effacer
+OK annuler préserve la sauvegarde
+OK confirmer recommence une partie sans forge ni victoire
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)

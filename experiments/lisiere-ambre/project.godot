@@ -1,0 +1,16 @@
+config_version=5
+[application]
+config/name="Lisière d’Ambre"
+run/main_scene="res://scenes/lisiere.tscn"
+config/features=PackedStringArray("4.3", "GL Compatibility")
+[display]
+window/size/viewport_width=390
+window/size/viewport_height=844
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=1
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+lights_and_shadows/directional_shadow/size=1024
+environment/defaults/default_clear_color=Color(0.61, 0.66, 0.45, 1)

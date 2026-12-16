@@ -1,0 +1,10 @@
+{
+  "input": "tactile Chromium",
+  "realAction": "premier déplacement",
+  "rechargement": true,
+  "fermetureEtReouvertureOnglet": true,
+  "confirmationReset": true,
+  "cleEffacee": true,
+  "limitations": "même contexte navigateur ; progression initiale réellement jouée ; persistance de victoire finale testée séparément en Godot natif",
+  "errors": []
+}

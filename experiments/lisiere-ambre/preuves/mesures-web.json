@@ -1,0 +1,92 @@
+{
+  "chromium": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+  "software": "ANGLE SwiftShader",
+  "viewports": [
+    {
+      "viewport": [
+        360,
+        740
+      ],
+      "canvas": [
+        360,
+        740,
+        360,
+        740
+      ]
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "canvas": [
+        390,
+        844,
+        390,
+        844
+      ]
+    },
+    {
+      "viewport": [
+        412,
+        915
+      ],
+      "canvas": [
+        412,
+        915,
+        412,
+        915
+      ]
+    }
+  ],
+  "parcours": {
+    "seconds": 133.258,
+    "entree": "événements tactiles CDP",
+    "end": {
+      "crafted": 1,
+      "distance": 23.0688028706776,
+      "forge_p": [
+        -0.720000028610229,
+        4.76000022888184
+      ],
+      "gold": 1,
+      "harvests": 2,
+      "hits": 7,
+      "hp": 3,
+      "kills": 2,
+      "mobs": [],
+      "ore": 0,
+      "ore_p": [
+        2.26999998092651,
+        -1.41999995708466
+      ],
+      "panel": "",
+      "pos": [
+        0.429674208164215,
+        -3.36141490936279
+      ],
+      "power": 2,
+      "received": 2,
+      "running": true,
+      "stage": 6,
+      "ui": [
+        390,
+        844
+      ],
+      "visible_mobs": 0,
+      "wood": 0,
+      "wood_p": [
+        -1.9099999666214,
+        0.239999994635582
+      ]
+    }
+  },
+  "charge": {
+    "visible": 20,
+    "n": 300,
+    "moyenne": 634.0303333333329,
+    "p95": 766.6000000000058
+  },
+  "errors": [],
+  "warnings": []
+}
